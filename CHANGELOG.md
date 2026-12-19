@@ -18,6 +18,7 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 - The date, time and weather can fade away a few seconds after each new photo (Settings › Screen › Fade the date, time and weather), so the photo fills the screen.
 
 ### Changed
+- The round buttons sit in one column at the top right, as in the Mac app: ? on top, then ⚙︎ Settings, ⤢ full screen, ⤓ download, ♥ and 👎.
 - ✕ now also pauses the slideshow and stops the sound, so nothing keeps playing or loading in the background.
 - The screen stays awake while the slideshow plays (the new default), so an iPhone or iPad no longer goes dark a few minutes in; paused or in the background it sleeps as usual. The timed choices are still in Settings › Screen.
 - Credits in Settings use two columns on wide screens such as an iPad in landscape, so they fit without scrolling.
