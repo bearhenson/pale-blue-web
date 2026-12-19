@@ -1253,6 +1253,15 @@ function stopVideo() {
   updateZenSound();
 }
 $("video-play").onclick = playVideo;
+// Full screen, where the browser can (not iPhone: YouTube's own button does it there).
+const videoBox = $("sagan-video");
+const fullscreen = videoBox.requestFullscreen ? () => videoBox.requestFullscreen()
+  : videoBox.webkitRequestFullscreen ? () => videoBox.webkitRequestFullscreen() : null;
+$("video-full").hidden = !fullscreen;
+$("video-full").onclick = () => {
+  if (!videoPlaying) playVideo();
+  fullscreen?.()?.catch?.(() => {});
+};
 
 function openSettings() {
   $("settings").hidden = false;

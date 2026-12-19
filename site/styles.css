@@ -611,7 +611,20 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
 .video-text { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; }
 .video-text b { font: italic 400 18px/1.25 var(--serif); }
 .video-text small { font-size: 12px; opacity: 0.7; }
-.about-pane .video-link { margin: 0 0 14px; font-size: 12.5px; }
+.about-pane .video-link { margin: 0 0 14px; font-size: 12.5px; display: flex; gap: 14px; }
+.about-pane .video-link .link-button { color: #A9D4F5; font-size: 12.5px; padding: 0; }
+/* Wide screens: the story of the name and the video side by side, so the
+   video fits in view; phones keep one column. */
+@media (min-width: 700px) {
+  .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .name-row .video { margin-top: 18px; }
+  .name-row .video-text b { font-size: 15px; }
+  .name-row .video-button { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+  .name-row .video-button svg { width: 20px; height: 20px; }
+}
+/* Full screen: the player fills the screen (Esc comes back). */
+.video:fullscreen { border-radius: 0; }
+.video:-webkit-full-screen { border-radius: 0; }
 .about-pane .video-link a::after { content: " ↗"; }
 
 /* Zen & Sound: the why behind Zen mode, under its settings, in small type. */
