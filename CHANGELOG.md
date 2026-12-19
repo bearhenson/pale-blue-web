@@ -5,6 +5,7 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 ## 2026-12-19
 
 ### Added
+- The How to guide's parts (the buttons, the keys, the gestures) fold open and closed, and start folded, so it takes little room.
 - A "How to" guide on the first visit shows each button with its icon and what it does, plus the keys and gestures. The new **?** button (or the ? key) brings it back.
 - Swiping up on the photo pauses the slideshow and stops the sound, like ✕. On iPhone and iPad, leaving for the Home Screen or another app does the same.
 - A ✕ at the top left closes Pale Blue when it fills the screen (full screen, or opened as an app), as on the Mac. iPhone and iPad don't let a Home Screen app close itself, so there it says to swipe up.
@@ -22,6 +23,7 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 - Credits in Settings use two columns on wide screens such as an iPad in landscape, so they fit without scrolling.
 
 ### Fixed
+- The ▶ on the Play button sits in the middle of its circle, as in the Mac app (it sat too far right).
 - A photo hidden with 👎 no longer comes back when you go back through the history.
 - Wide photos pan across an iPhone in portrait again, as they do on an iPad.
 - The controls now fade away a few seconds after you stop using the mouse or tapping, even while paused.

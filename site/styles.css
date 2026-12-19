@@ -288,7 +288,18 @@ body {
 #coach dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; font-size: 14px; }
 #coach dt { font-weight: 600; white-space: nowrap; }
 #coach dd { margin: 0; opacity: 0.88; }
-.guide-ways { display: grid; gap: 0 28px; }
+.guide-ways { display: grid; gap: 0 28px; align-items: start; }
+/* The folding parts: a heading with a chevron that turns when open. */
+.guide-fold { border-top: 1px solid var(--line); }
+.guide-fold summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+  padding: 12px 0; font-size: 15px; font-weight: 600; min-height: 24px;
+}
+.guide-fold summary::-webkit-details-marker { display: none; }
+.guide-fold summary small { font-weight: 400; opacity: 0.6; font-size: 12.5px; }
+.guide-fold summary svg { flex: 0 0 auto; font-size: 13px; stroke-width: 2.4; transition: transform 0.2s var(--ease); }
+.guide-fold[open] summary svg { transform: rotate(90deg); }
+.guide-fold[open] > :last-child { margin-bottom: 14px; }
 /* Only what this screen has: taps on touch screens, keys elsewhere (an iPad
    may have a keyboard too, a phone won't). */
 body.touch #coach .if-mouse, body:not(.touch) #coach .if-touch, body.phone #coach .if-keys { display: none; }
@@ -351,7 +362,7 @@ body:has(#fsinfo:not([hidden])) #playpause { opacity: 0; pointer-events: none; }
 #playpause:hover { background: rgba(40, 46, 56, 0.5); }
 #playpause:active { transform: scale(0.94); }
 #playpause svg { width: 30px; height: 30px; fill: currentColor; stroke: none; }
-#playpause .i-play { display: none; margin-left: 4px; }
+#playpause .i-play { display: none; margin-left: -1px; }  /* its box sits right of centre already; this leaves the triangle a hair right, as on the Mac */
 /* The ring: fills up until the next photo while playing (app.js animates it). */
 #playpause .ring {
   position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px);

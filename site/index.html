@@ -134,6 +134,9 @@
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="guide-title">
       <h2 id="guide-title">How to use Pale Blue</h2>
       <p class="guide-intro">Photos change on their own. The buttons stay hidden so the photo fills the screen: <span class="if-touch">tap</span><span class="if-mouse">move the mouse</span> to show them.</p>
+      <!-- Each part folds open and closed (closed at first), to save room. -->
+      <details class="guide-fold">
+      <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg> The buttons <small>what each one does</small></summary>
       <ul class="guide-icons">
         <li><span class="g" data-icon="prev next"></span><span><b>Previous or next</b> photo</span></li>
         <li><span class="g" data-icon="playpause"></span><span><b>Pause or play</b>. The ring fills up until the next photo.</span></li>
@@ -146,9 +149,10 @@
         <li><span class="g" data-icon="help"></span><span><b>This guide</b></span></li>
       </ul>
       <p class="guide-note">The <b>credit</b> at the bottom names the photographer and the place, and links to them on Unsplash and the map.</p>
+      </details>
       <div class="guide-ways">
-        <div class="if-keys">
-          <h3>Keyboard and mouse</h3>
+        <details class="guide-fold if-keys">
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg> Keyboard and mouse</summary>
           <dl>
             <dt>← →</dt><dd>Previous or next photo</dd>
             <dt>Space</dt><dd>Pause or play</dd>
@@ -158,9 +162,9 @@
             <dt>Esc</dt><dd>Close Settings or leave full screen</dd>
             <dt>Click</dt><dd>Show or hide the buttons</dd>
           </dl>
-        </div>
-        <div class="if-touch">
-          <h3>Gestures</h3>
+        </details>
+        <details class="guide-fold if-touch">
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg> Gestures</summary>
           <dl>
             <dt>Swipe ⟷</dt><dd>Next or previous photo</dd>
             <dt>Tap</dt><dd>Show or hide the buttons</dd>
@@ -168,7 +172,7 @@
             <dt>Hold</dt><dd>Settings</dd>
             <dt>Swipe up</dt><dd>Pause and stop the sound, like ✕</dd>
           </dl>
-        </div>
+        </details>
       </div>
       <button id="coach-ok">Got it</button>
     </div>

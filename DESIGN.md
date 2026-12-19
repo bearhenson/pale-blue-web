@@ -26,7 +26,7 @@ The ✕ (top left, as on the Mac; the Paused pill sits beside it) shows only whe
 
 Swipe left or right for the next or previous photo (the photo follows the finger), tap for the options, double-tap for ♥, press and hold for Settings, swipe up to pause and stop the sound (like ✕; leaving for another app does the same). Touch screens get bigger targets (44 px).
 
-The How to guide shows on the first visit (after Settings, when that opens first) and from the ? button or key: each button with its own icon (copied from the real button), then the keys (computers and iPads) and the gestures (touch screens), in two columns where there's room. It scrolls on small screens.
+The How to guide shows on the first visit (after Settings, when that opens first) and from the ? button or key: each button with its own icon (copied from the real button), then the keys (computers and iPads) and the gestures (touch screens), in two columns where there's room. Each of those parts folds open and closed with a chevron, folded each time the guide opens, so it fits a phone without scrolling.
 
 ## Settings
 
