@@ -1231,7 +1231,9 @@ setInterval(checkNight, 60000);
 // About: Carl Sagan reading Pale Blue Dot. YouTube's player (privacy-enhanced)
 // replaces the poster when it's clicked, so nothing loads from YouTube before.
 // Zen sound rests while it plays; it stops when Settings closes or the tab changes.
-const SAGAN_VIDEO = "https://www.youtube-nocookie.com/embed/GO5FwsblpT8?autoplay=1&rel=0&playsinline=1";
+// cc_load_policy=3 asks for captions off; enablejsapi lets the page switch them off again below.
+const SAGAN_VIDEO = "https://www.youtube-nocookie.com/embed/GO5FwsblpT8?autoplay=1&rel=0&playsinline=1"
+  + "&cc_load_policy=3&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
 var videoPlaying = false; // var: read by zenSoundWanted(), which may run before this line
 function playVideo() {
   const f = document.createElement("iframe");
@@ -1240,6 +1242,9 @@ function playVideo() {
   f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
   f.allowFullscreen = true;
   f.referrerPolicy = "strict-origin-when-cross-origin";
+  // Captions off: YouTube can turn them on by itself, so once the player says
+  // it's playing, unload its captions (the player's own "unloadModule").
+  f.onload = () => f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "sagan" }), "*");
   $("video-play").hidden = true;
   $("sagan-video").append(f);
   videoPlaying = true;
@@ -1253,6 +1258,16 @@ function stopVideo() {
   updateZenSound();
 }
 $("video-play").onclick = playVideo;
+addEventListener("message", (e) => {
+  const f = $("sagan-video").querySelector("iframe");
+  if (!f || e.source !== f.contentWindow || typeof e.data !== "string") return;
+  let m; try { m = JSON.parse(e.data); } catch { return; }
+  const state = m.event === "onStateChange" ? m.info : m.info?.playerState;
+  if (state !== 1 || f.dataset.captionsOff) return; // once, so the CC button still works
+  f.dataset.captionsOff = "1";
+  const off = () => f.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "unloadModule", args: ["captions"] }), "*");
+  off(); setTimeout(off, 1000); // again in a moment, in case the captions load just after playing starts
+});
 // Full screen, where the browser can (not iPhone: YouTube's own button does it there).
 const videoBox = $("sagan-video");
 const fullscreen = videoBox.requestFullscreen ? () => videoBox.requestFullscreen()
