@@ -117,14 +117,19 @@ function rememberBudget(r, store, ctx) {
 // download by calling the photo's download_location
 // (api.unsplash.com/photos/{id}/download), which counts it for the
 // photographer. That call needs the key, so the page asks this Worker to make
-// it. One Unsplash request per download, never kept or reused; it goes ahead
-// even below MIN_REMAINING, since the guidelines require it and downloads are
-// rare. Each visitor can report at most 3 downloads a minute.
+// it. One Unsplash request per download, never kept or reused. Like searches,
+// it stops below MIN_REMAINING (anyone can fake the Origin header, so this is
+// what keeps the hour's requests for the builder and the Mac app), and each
+// visitor can report at most 3 downloads a minute.
 async function countDownload(id, request, env, ctx, origin) {
   if (!/^[A-Za-z0-9_-]{1,32}$/.test(id || "")) return reply({ error: "Which photo?" }, 400, origin);
   const visitor = request.headers.get("cf-connecting-ip") || "unknown";
   if (env.PER_VISITOR && !(await env.PER_VISITOR.limit({ key: `download:${visitor}` })).success) {
     return reply({ error: "busy", why: "Too many downloads at once." }, 429, origin);
+  }
+  const budget = await env.SEARCHES.get(BUDGET_KEY);
+  if (budget != null && Number(budget) < MIN_REMAINING) {
+    return reply({ error: "busy", why: "Unsplash's hourly allowance is nearly used." }, 429, origin);
   }
   let r;
   try {

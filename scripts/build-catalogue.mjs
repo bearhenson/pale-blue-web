@@ -297,13 +297,14 @@ async function main() {
   const only = process.env.CATEGORIES?.split(",").map((s) => s.trim()).filter(Boolean);
 
   // Start from the live site's list (or the local one), so a failed or
-  // skipped category keeps the photos it had.
+  // skipped category keeps the photos it had. If the live list can't be read
+  // (other than "not there yet", on the very first run), stop without
+  // publishing: starting empty would shrink every category to one batch.
   let previous = { photos: {} };
   if (process.env.PREVIOUS_URL) {
-    try {
-      const r = await fetch(process.env.PREVIOUS_URL, { cache: "no-store" });
-      if (r.ok) previous = await r.json();
-    } catch { /* first run, or the site is down */ }
+    const r = await fetch(process.env.PREVIOUS_URL, { cache: "no-store" }).catch(() => null);
+    if (r?.ok) previous = await r.json();
+    else if (r?.status !== 404) throw new Error(`couldn't read the live list (${r ? r.status : "no answer"}), so not publishing`);
   } else if (existsSync(out)) {
     previous = JSON.parse(readFileSync(out, "utf8"));
   }
