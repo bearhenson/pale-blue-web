@@ -23,6 +23,7 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 - Credits in Settings use two columns on wide screens such as an iPad in landscape, so they fit without scrolling.
 
 ### Fixed
+- The ▶ on the Play button sits in the middle of its circle, as in the Mac app (it sat too far right).
 - A photo hidden with 👎 no longer comes back when you go back through the history.
 - Wide photos pan across an iPhone in portrait again, as they do on an iPad.
 - The controls now fade away a few seconds after you stop using the mouse or tapping, even while paused.

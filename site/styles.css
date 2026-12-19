@@ -362,7 +362,7 @@ body:has(#fsinfo:not([hidden])) #playpause { opacity: 0; pointer-events: none; }
 #playpause:hover { background: rgba(40, 46, 56, 0.5); }
 #playpause:active { transform: scale(0.94); }
 #playpause svg { width: 30px; height: 30px; fill: currentColor; stroke: none; }
-#playpause .i-play { display: none; margin-left: 4px; }
+#playpause .i-play { display: none; margin-left: -1px; }  /* its box sits right of centre already; this leaves the triangle a hair right, as on the Mac */
 /* The ring: fills up until the next photo while playing (app.js animates it). */
 #playpause .ring {
   position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px);
