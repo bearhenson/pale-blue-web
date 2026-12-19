@@ -260,23 +260,46 @@ body {
 #coach[hidden] { display: none; }
 @keyframes nf-fade { from { opacity: 0; } }
 #coach .card {
-  width: min(420px, 100%); padding: 26px 28px 22px; border-radius: 22px; text-align: center;
+  width: min(680px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 24px 28px 20px; border-radius: 22px; text-align: left;
   background: rgba(40, 46, 56, 0.66); border: 1px solid rgba(255,255,255,0.16);
   -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5);
   box-shadow: 0 30px 80px rgba(0,0,0,0.45);
 }
 #coach h2 { font: 400 26px var(--serif); margin: 0 0 6px; }
+#coach h3 { font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
+#coach p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; opacity: 0.9; }
 #coach-ok {
-  display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; width: 100%; border: 0; cursor: pointer; margin-top: 14px;
   background: var(--blue); border-radius: 999px; padding: 11px 24px; font-size: 16px; min-height: 44px;
 }
-#coach ul { list-style: none; padding: 0; margin: 16px 0 22px; text-align: left; display: grid; gap: 14px; }
-#coach li { display: flex; align-items: center; gap: 14px; font-size: 15.5px; line-height: 1.35; }
+/* The buttons, each with its own icon (copied from the real button). */
+#coach ul { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px 22px; }
+#coach li { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; font-size: 14px; line-height: 1.35; }
+#coach li .g { justify-self: center; }
 #coach .g {
-  flex: 0 0 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-  background: rgba(255,255,255,0.12); font-size: 15px; letter-spacing: -2px;
+  flex: 0 0 auto; min-width: 36px; height: 36px; padding: 0 9px; box-sizing: border-box; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--glass); border: 1px solid var(--line); font-size: 17px;
 }
-#coach-ok { width: 100%; justify-content: center; }
+#coach .g svg { flex: 0 0 auto; }
+#coach .g svg.ring, #coach .g svg.i-play { display: none; }
+#coach .g .i-pause { fill: currentColor; stroke: none; }
+#coach dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; font-size: 14px; }
+#coach dt { font-weight: 600; white-space: nowrap; }
+#coach dd { margin: 0; opacity: 0.88; }
+.guide-ways { display: grid; gap: 0 28px; }
+/* Only what this screen has: taps on touch screens, keys elsewhere (an iPad
+   may have a keyboard too, a phone won't). */
+body.touch #coach .if-mouse, body:not(.touch) #coach .if-touch, body.phone #coach .if-keys { display: none; }
+@media (min-width: 600px) {
+  #coach ul { grid-template-columns: 1fr 1fr; }
+  body.touch:not(.phone) .guide-ways { grid-template-columns: 1fr 1fr; }
+}
+@media (max-height: 520px) {
+  #coach { padding: 12px; }
+  #coach .card { max-height: calc(100dvh - 24px); padding: 16px 22px 14px; }
+}
 /* The photo handles its own swipes, taps and holds: no page panning, zoom or
    text-selection callout from Safari while dragging. */
 #stage, #shade { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -633,6 +656,16 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
   .name-row .video-text b { font-size: 15px; }
   .name-row .video-button { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
   .name-row .video-button svg { width: 20px; height: 20px; }
+}
+/* Credits on wide screens (an iPad in landscape, a computer): two columns
+   across the whole panel, rather than one narrow column that scrolls. */
+@media (min-width: 900px) {
+  .credits-pane { max-width: none; columns: 2; column-gap: 32px; }
+  .credits-pane .tagline, .credits-pane > p:nth-of-type(2) { column-span: all; }
+  .credits-pane { font-size: 13.5px; line-height: 1.45; }
+  .credits-pane .tagline { margin: 14px 0 6px; }
+  .credits-pane h3 { break-after: avoid; margin: 0 0 4px; }
+  .credits-pane p { break-inside: avoid; margin-bottom: 14px; }
 }
 /* Full screen: the player fills the screen (Esc comes back). */
 .video:fullscreen { border-radius: 0; }

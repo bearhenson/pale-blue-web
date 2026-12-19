@@ -11,7 +11,7 @@
 - [x] Offline: the last 100 photos shown on each device
 - [x] Works on phones and tablets
 - [x] Pause/play: a Pause button with the options; they stay while paused, and fade when Play is chosen
-- [x] Touch gestures: swipe that follows the finger, tap for options, double-tap to favorite, press and hold for Settings, first-visit gesture guide
+- [x] Touch gestures: swipe that follows the finger, tap for options, double-tap to favorite, press and hold for Settings, swipe up to rest, first-visit How to guide (also from ?)
 - [x] Tuned for iPhone, iPad and MacBook Air in portrait and landscape: safe areas, compact layouts, panning wide photos on tall screens, Home Screen full-screen app, faster first photo and background loading of the next
 - [x] Clearer pause and play (badge, Paused pill, countdown ring), ‹ › beside Pause, Zen sounds outside Zen mode, folded categories in Settings (December 2026; Mac app to follow)
 - [x] Settings that work well on small screens: four tabs, one-line rows and menus on phones, Done always in view (iPad mini in landscape and iPhone mini in portrait first)

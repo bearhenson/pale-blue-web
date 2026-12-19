@@ -15,16 +15,18 @@ How the website looks and behaves on screen, as of 18 December 2026. The logo, c
 | Place | What sits there |
 | --- | --- |
 | Top left | ✕ when Pale Blue fills the screen (shows and fades with the controls), then the "❚❚ Paused · tap ▶ to play" pill (or "Space to play"), while paused |
-| Top right | The hint pill, ⤢ full screen, ⚙︎ Settings; below them ⤓ download, ♥ Favorites, 👎 Not for me |
+| Top right | The hint pill, ? How to, ⤢ full screen, ⚙︎ Settings; below them ⤓ download, ♥ Favorites, 👎 Not for me |
 | Middle | ‹ previous, ❚❚ Pause / ▶ Play, › next, side by side. While playing, a thin white ring around Pause fills up until the next photo. "❚❚ Paused" or "▶ Playing" pops up just above it for a moment |
 | Bottom left | The credit: category, title (serif), byline, place, the small map and local time, the link pills |
 | Bottom right | Weather above the clock (both optional). They stay on, or fade away a chosen number of seconds after each new photo and come back with the controls. In portrait the credit sits just above them |
 
-The ✕ (top left, as on the Mac; the Paused pill sits beside it) shows only when Pale Blue fills the screen: in full screen it leaves full screen, in an installed app window it closes it, and on iPhone and iPad (where a Home Screen app can't close itself) it says to swipe up. In an ordinary browser tab there's no ✕: the page is closed with the browser. All controls stay clear of the notch, rounded corners and home bar (`env(safe-area-inset-*)`).
+The ✕ (top left, as on the Mac; the Paused pill sits beside it) shows only when Pale Blue fills the screen: in full screen it leaves full screen, in an installed app window it closes it, and on iPhone and iPad (where a Home Screen app can't close itself) it says to swipe up. It always pauses and stops the sound first. In an ordinary browser tab there's no ✕: the page is closed with the browser. All controls stay clear of the notch, rounded corners and home bar (`env(safe-area-inset-*)`).
 
 ## Touch
 
-Swipe left or right for the next or previous photo (the photo follows the finger), tap for the options, double-tap for ♥, press and hold for Settings. Touch screens get bigger targets (44 px). A short guide shows on the first visit.
+Swipe left or right for the next or previous photo (the photo follows the finger), tap for the options, double-tap for ♥, press and hold for Settings, swipe up to pause and stop the sound (like ✕; leaving for another app does the same). Touch screens get bigger targets (44 px).
+
+The How to guide shows on the first visit (after Settings, when that opens first) and from the ? button or key: each button with its own icon (copied from the real button), then the keys (computers and iPads) and the gestures (touch screens), in two columns where there's room. It scrolls on small screens.
 
 ## Settings
 
@@ -37,13 +39,13 @@ A frosted panel in six tabs, so each part fits a small screen:
 | Screen | Keep the screen awake, clock, weather, fade the date, time and weather, night mode, sleep overnight |
 | Favorites | Export and Import ♥ Favorites, Hidden with 👎 |
 | About | The tagline, why Pale Blue exists, why "Pale Blue" (Voyager 1's pale blue dot, with Carl Sagan's words in the serif), Carl Sagan reading it (a small 16:9 poster beside the name's story, under it on phones, drawn like the logo, with a round glass ▶; a click puts YouTube's player in its place; ⤢ Full screen and Watch on YouTube under it), two pill links (Sagan's Pale Blue Dot at The Planetary Society, Voyager's photo at NASA) |
-| Credits | The tagline (“Made with care, free for everyone.”), who made Pale Blue (Scott Henson and Claude, an AI by Anthropic) and that it's freely available, then Photos (Unsplash; NASA's three sources, as NASA asks), Carl Sagan (his book, the estate's video, the Voyager photo) and Also (weather, maps, sound), with a link on every name it credits. Dates follow the reader's language and region settings |
+| Credits | The tagline (“Made with care, free for everyone.”), who made Pale Blue (Scott Henson and Claude, an AI by Anthropic) and that it's freely available, then Photos (Unsplash; NASA's three sources, as NASA asks), Carl Sagan (his book, the estate's video, the Voyager photo) and Also (weather, maps, sound), with a link on every name it credits, in two columns on wide screens (900 px or more). Dates follow the reader's language and region settings |
 
 The heading, the tabs and Done stay put while a tab scrolls, and the panel keeps one height, so switching tabs doesn't make it jump. On the first visit Settings opens on Photos with the categories open, and Done reads Start.
 
 ## Small screens
 
-The design points are an **iPad mini in landscape** (1133 × 744) and an **iPhone mini in portrait** (375 wide). On the iPad mini every settings tab fits without scrolling (About and Credits, which are reading, scroll). On phones (640 px wide or less):
+The design points are an **iPad mini in landscape** (1133 × 744) and an **iPhone mini in portrait** (375 wide). On the iPad mini every settings tab fits without scrolling, Credits included (About, which is reading, scrolls). On phones (640 px wide or less):
 - a setting's name and its menu share one line, with the description in small text under the name;
 - the rows of buttons (Transition, Filter, Clock, Weather) become one-line menus, kept in step with the buttons;
 - the tabs take the width their names need, so all six fit (down to 320 px);
@@ -53,7 +55,7 @@ On short screens (phones in landscape) the heading shrinks and the welcome line 
 
 ## Motion
 
-- Drift toward a random point (wide photos pan across tall screens).
+- Drift toward a random point (wide photos pan across tall screens, moved with a transform: the photo is laid out at full width and slides across).
 - Transitions with Web Animations: Cross-fade, Fade to Black, Slide, Push or Zoom; Zen mode always uses a 4-second cross-fade.
 - Controls fade in and out over 0.4 s (0.25 s after a click on the photo); the credit over 1.2 s.
 

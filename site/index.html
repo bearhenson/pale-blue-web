@@ -63,6 +63,9 @@
   <div id="chrome">
     <div class="row">
       <div class="pill" id="hint"></div>
+      <button class="round" id="help" title="How to (?)" aria-label="How to use Pale Blue">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.2-1.5 2.2v.6"/><circle cx="12" cy="17.6" r=".6"/></svg>
+      </button>
       <button class="round" id="fullscreen" title="Full screen (F)" aria-label="Full screen">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       </button>
@@ -125,16 +128,48 @@
     </div>
   </div>
 
-  <!-- First visit on a touch screen: the gestures -->
+  <!-- How to: the guide, shown on the first visit and from the ? button. The
+       icons are copied from the real buttons by app.js. -->
   <div id="coach" hidden>
-    <div class="card">
-      <h2>Using Pale Blue</h2>
-      <ul>
-        <li><span class="g">⟷</span><span><b>Swipe</b> left or right for the next or previous photo</span></li>
-        <li><span class="g">●</span><span><b>Tap</b> for the options, including <b>Pause</b></span></li>
-        <li><span class="g">♥</span><span><b>Double-tap</b> to add the photo to Favorites</span></li>
-        <li><span class="g">◉</span><span><b>Press and hold</b> for Settings</span></li>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <h2 id="guide-title">How to use Pale Blue</h2>
+      <p class="guide-intro">Photos change on their own. The buttons stay hidden so the photo fills the screen: <span class="if-touch">tap</span><span class="if-mouse">move the mouse</span> to show them.</p>
+      <ul class="guide-icons">
+        <li><span class="g" data-icon="prev next"></span><span><b>Previous or next</b> photo</span></li>
+        <li><span class="g" data-icon="playpause"></span><span><b>Pause or play</b>. The ring fills up until the next photo.</span></li>
+        <li><span class="g" data-icon="gear"></span><span><b>Settings</b>: categories, time on each photo, Zen mode and sound, clock, weather and more</span></li>
+        <li><span class="g" data-icon="fullscreen"></span><span><b>Full screen</b><span class="if-touch">, or how to add Pale Blue to your Home Screen</span></span></li>
+        <li><span class="g" data-icon="download"></span><span><b>Download</b> the photo, with a note that credits the photographer</span></li>
+        <li><span class="g" data-icon="favorite"></span><span><b>Favorites</b>: keep a photo you love (choose ♥ Favorites in Settings to see them)</span></li>
+        <li><span class="g" data-icon="dislike"></span><span><b>Not for me</b>: never show this photo, or anyone's by this photographer, again</span></li>
+        <li><span class="g" data-icon="close"></span><span><b>Close</b>: pauses and stops the sound. Shows when Pale Blue fills the screen.</span></li>
+        <li><span class="g" data-icon="help"></span><span><b>This guide</b></span></li>
       </ul>
+      <p class="guide-note">The <b>credit</b> at the bottom names the photographer and the place, and links to them on Unsplash and the map.</p>
+      <div class="guide-ways">
+        <div class="if-keys">
+          <h3>Keyboard and mouse</h3>
+          <dl>
+            <dt>← →</dt><dd>Previous or next photo</dd>
+            <dt>Space</dt><dd>Pause or play</dd>
+            <dt>F</dt><dd>Full screen</dd>
+            <dt>L</dt><dd>Add to Favorites (or double-click the photo)</dd>
+            <dt>?</dt><dd>This guide</dd>
+            <dt>Esc</dt><dd>Close Settings or leave full screen</dd>
+            <dt>Click</dt><dd>Show or hide the buttons</dd>
+          </dl>
+        </div>
+        <div class="if-touch">
+          <h3>Gestures</h3>
+          <dl>
+            <dt>Swipe ⟷</dt><dd>Next or previous photo</dd>
+            <dt>Tap</dt><dd>Show or hide the buttons</dd>
+            <dt>Double-tap</dt><dd>Add to Favorites</dd>
+            <dt>Hold</dt><dd>Settings</dd>
+            <dt>Swipe up</dt><dd>Pause and stop the sound, like ✕</dd>
+          </dl>
+        </div>
+      </div>
       <button id="coach-ok">Got it</button>
     </div>
   </div>
@@ -228,7 +263,7 @@
       <!-- The screen: awake, clock, weather, night and sleep -->
       <section class="pane" id="pane-screen" role="tabpanel" aria-labelledby="tab-screen" hidden>
       <div class="setting inline">
-        <h3>Keep the screen awake <small>after your last mouse move or tap, then let it sleep as usual</small></h3>
+        <h3>Keep the screen awake <small>while photos play, or for a time after your last mouse move or tap</small></h3>
         <select id="awake"></select>
       </div>
 

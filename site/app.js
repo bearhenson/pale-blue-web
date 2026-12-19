@@ -28,7 +28,7 @@ function range(from, to, by) { const r = []; for (let v = from; v <= to; v += by
 
 const AWAKE = [
   [5, "5 minutes"], [10, "10 minutes"], [15, "15 minutes"], [20, "20 minutes"], [30, "30 minutes"],
-  [45, "45 minutes"], [60, "1 hour"], [120, "2 hours"], [240, "4 hours"], [0, "While this page is open"],
+  [45, "45 minutes"], [60, "1 hour"], [120, "2 hours"], [240, "4 hours"], [0, "While the slideshow plays"],
 ];
 const TRANSITIONS = [["crossFade", "Cross-fade"], ["fadeToBlack", "Fade to Black"], ["slide", "Slide"], ["push", "Push"], ["zoom", "Zoom"]];
 const FILTERS = {
@@ -41,7 +41,7 @@ const FILTERS = {
 };
 
 const defaults = {
-  seconds: 15, awakeMinutes: 10, topics: ["nature"], transition: "crossFade", filter: "original", clock: "off", night: "off",
+  seconds: 15, awakeMinutes: 0, topics: ["nature"], transition: "crossFade", filter: "original", clock: "off", night: "off",
   zen: false, zenSound: "ocean", zenVolume: 0.5, soundAlways: false, // soundAlways: the sound plays outside Zen mode too
   weather: "off", weatherPlace: null, fahrenheit: null,
   cornerFade: false, cornerSeconds: 10, // fade the clock and weather this many seconds after each new photo
@@ -549,7 +549,7 @@ async function show(item, { backward = false, ready = null, quick = false, swipe
   const old = current?.el;
   await transition(old, el, backward, swipe);
   if (old) old.remove();
-  if (current && !backward) history = [...history, { photo: current.photo, slug: current.slug, src: current.src }].slice(-HISTORY);
+  if (current && !backward && !isUnwanted(current.photo)) history = [...history, { photo: current.photo, slug: current.slug, src: current.src }].slice(-HISTORY);
   current = { ...item, el, src: img.src };
   rememberRecent(item.photo, item.slug);
   updateEdges();
@@ -566,15 +566,20 @@ async function show(item, { backward = false, ready = null, quick = false, swipe
 // is cropped, so it pans slowly across instead, showing the whole scene.
 function drift(img, photo) {
   img.getAnimations().forEach((a) => a.cancel());
-  img.style.objectPosition = "";
+  img.style.width = img.style.transformOrigin = "";
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const duration = (photoSeconds() + 4) * 1000;
   const zen = settings.zen; // a gentler drift in Zen mode
   const overflow = (photo.w / photo.h) / (innerWidth / innerHeight);
-  if (overflow > 1.25) {
-    const [from, to] = Math.random() < 0.5 ? ["0%", "100%"] : ["100%", "0%"];
-    img.animate([{ objectPosition: `${from} 50%`, transform: "scale(1.02)" },
-                 { objectPosition: `${to} 50%`, transform: zen ? "scale(1.04)" : "scale(1.06)" }],
+  if (overflow > 1.25 && !img.closest(".fit")) {
+    // The photo is laid out at its full width and slides across with a
+    // transform, which every browser animates smoothly (iPhone Safari didn't
+    // animate the old object-position pan).
+    img.style.width = `${overflow * 100}%`;
+    const end = `${(-(1 - 1 / overflow) * 100).toFixed(3)}%`;
+    const [from, to] = Math.random() < 0.5 ? ["0%", end] : [end, "0%"];
+    img.animate([{ transform: `translateX(${from}) scale(1.02)` },
+                 { transform: `translateX(${to}) scale(${zen ? 1.04 : 1.06})` }],
       { duration, easing: "ease-in-out", fill: "forwards" });
     return;
   }
@@ -662,7 +667,7 @@ async function advance(opts = {}) {
 
 function goBack(opts = {}) {
   if (busy || sleeping || !history.length) return;
-  forward.push({ photo: current.photo, slug: current.slug, src: current.src });
+  if (!isUnwanted(current.photo)) forward.push({ photo: current.photo, slug: current.slug, src: current.src });
   const prev = history.pop();
   show({ photo: prev.photo, slug: prev.slug, src: prev.src }, { ...opts, backward: true });
 }
@@ -812,10 +817,11 @@ function updateHint() {
 // A page can close its own installed-app window (on a Mac or PC), but iPhone
 // and iPad keep Home Screen apps open: there, say how to close it.
 $("close").onclick = () => {
+  rest();
   if (fullscreenElement()) return void (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
   window.close();
-  setTimeout(() => note(touch ? "To close Pale Blue, swipe up from the bottom of the screen (or press the Home button)."
-    : "To close Pale Blue, close its window."), 300);
+  setTimeout(() => note(touch ? "Paused, sound off. To close Pale Blue, swipe up from the bottom of the screen (or press the Home button)."
+    : "Paused, sound off. To close Pale Blue, close its window.", 6), 300);
 };
 function flashHint() {
   document.body.classList.add("hint");
@@ -932,6 +938,8 @@ function creditsNote(p, slug) {
 let wakeLock = null, awakeUntil = 0, awakeTimer = null;
 async function keepAwake() {
   const minutes = settings.awakeMinutes;
+  // "While the slideshow plays": paused, asleep overnight or closed, the screen sleeps as usual.
+  if (minutes === 0 && (paused || sleeping)) { awakeUntil = 0; return releaseAwake(); }
   awakeUntil = minutes === 0 ? Infinity : Date.now() + minutes * 60_000;
   clearTimeout(awakeTimer);
   if (minutes !== 0) awakeTimer = setTimeout(releaseAwake, minutes * 60_000);
@@ -942,7 +950,7 @@ async function keepAwake() {
     } catch { /* not allowed now (e.g. battery saver) */ }
   }
 }
-function releaseAwake() { wakeLock?.release(); wakeLock = null; }
+function releaseAwake() { clearTimeout(awakeTimer); wakeLock?.release(); wakeLock = null; }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && Date.now() < awakeUntil) keepAwake();
 });
@@ -966,7 +974,7 @@ function buildSettings() {
 
   const awake = $("awake");
   awake.innerHTML = AWAKE.map(([m, t]) => `<option value="${m}">${t}</option>`).join("");
-  awake.value = AWAKE.some(([m]) => m === settings.awakeMinutes) ? settings.awakeMinutes : 10;
+  awake.value = AWAKE.some(([m]) => m === settings.awakeMinutes) ? settings.awakeMinutes : 0;
   awake.onchange = () => { settings.awakeMinutes = Number(awake.value); saveSettings(); keepAwake(); };
 
   buildTopics();
@@ -1351,6 +1359,7 @@ addEventListener("keydown", (e) => {
   else if (e.key === "ArrowLeft") { goBack(); activateControls(); }
   else if (e.key === "f" || e.key === "F") toggleFullscreen();
   else if (e.key === "l" || e.key === "L") { toggleFavorite(); }
+  else if (e.key === "?") showCoach(true);
   else if (e.key !== "Escape") activateControls();
 });
 // A click on the photo hides the controls (a little faster than on their
@@ -1413,6 +1422,7 @@ addEventListener("touchmove", (e) => {
   if (!gesture || gesture.held) return;
   const t = e.touches[0];
   const dx = t.clientX - gesture.x, dy = t.clientY - gesture.y;
+  gesture.dy = dy;
   if (!gesture.dragging) {
     if (Math.hypot(dx, dy) < TAP_SLOP) return;
     clearTimeout(gesture.hold);
@@ -1464,7 +1474,11 @@ addEventListener("touchend", (e) => {
     }
     return;
   }
-  if (g.cancelled) return;
+  if (g.cancelled) {
+    // Swipe up: pause and stop the sound, like ✕.
+    if (g.dy < -SWIPE_MIN * 1.5) { rest(); note("Paused, sound off · tap ▶ to carry on"); }
+    return;
+  }
 
   // A tap. Wait a moment to see whether a second tap follows.
   const t = e.changedTouches[0];
@@ -1495,6 +1509,7 @@ addEventListener("touchcancel", () => {
 // then the slideshow carries on and everything fades away.
 
 let paused = false;
+let resting = false; // closed with ✕, swiped up, or sent to the background: paused and silent
 function setPlayButton() {
   const b = $("playpause");
   b.classList.toggle("is-paused", paused);
@@ -1524,11 +1539,23 @@ function pause() {
   stage.querySelectorAll(".slide img").forEach((img) => img.getAnimations().forEach((a) => a.pause()));
   document.body.classList.add("paused");
   setPlayButton();
+  keepAwake(); // lets the screen sleep, when it's kept awake only while photos play
   activateControls();
 }
+// Closing (✕), swiping up, or leaving for another app: pause and go quiet, so
+// nothing plays or loads in the background. Play brings both back.
+function rest() {
+  pause();
+  resting = true;
+  updateZenSound();
+}
+// iPhone and iPad: swiping up to the Home Screen or another app leaves the
+// page open in the background, so it rests there.
+document.addEventListener("visibilitychange", () => { if (document.hidden && touch && current && !sleeping) rest(); });
 function play() {
   if (!paused) return;
   paused = false;
+  if (resting) { resting = false; startAudio(); updateZenSound(); } // in the tap itself, so the browser lets the sound start
   document.body.classList.remove("paused");
   setPlayButton();
   showBadge("▶  Playing");
@@ -1566,18 +1593,30 @@ addEventListener("dblclick", (e) => {
   favoriteAt(e.clientX, e.clientY);
 });
 
-// --- First visit on a touch screen: a short guide to the gestures ----------
+// --- How to: the guide, on the first visit and from the ? button ------------
 
-function showCoach() {
-  if (!touch || localStorage.getItem(STORE + "-coached")) return;
+document.body.classList.toggle("touch", touch);
+document.body.classList.toggle("phone", touch && Math.min(screen.width, screen.height) < 700);
+// Each row shows the real button's icon.
+for (const g of document.querySelectorAll("#coach .g")) {
+  for (const id of g.dataset.icon.split(" ")) g.append(...[...$(id).querySelectorAll("svg")].map((svg) => svg.cloneNode(true)));
+}
+function showCoach(always = false) {
+  if (!always && localStorage.getItem(STORE + "-guided")) return;
+  if (settingsOpen()) return void setTimeout(showCoach, 2500); // after Settings, on the first visit
+  hideControls(true);
   $("coach").hidden = false;
+  $("coach-ok").focus({ preventScroll: true });
+  $("coach").querySelector(".card").scrollTop = 0;
 }
 function closeCoach() {
   $("coach").hidden = true;
-  localStorage.setItem(STORE + "-coached", "1");
+  localStorage.setItem(STORE + "-guided", "1");
   activateControls();
 }
 $("coach-ok").onclick = closeCoach;
+$("help").onclick = () => showCoach(true);
+$("coach").addEventListener("click", (e) => { if (e.target.id === "coach") closeCoach(); });
 $("prev").onclick = () => { goBack(); activateControls(); };
 $("next").onclick = () => { advance(); activateControls(); };
 $("dislike").onclick = () => toggleDislikeMenu();
@@ -1748,7 +1787,7 @@ function zenSuits(hex) {
 // engine is asked to start right inside that click, tap or key (no waiting
 // first), or Safari and Chrome keep it silent.
 let audio = null, audioCtx = null, audioReady = null, audioStop = null, audioWaiting = false;
-function zenSoundWanted() { return (settings.zen || settings.soundAlways) && settings.zenSound !== "off" && !sleeping && !videoPlaying; }
+function zenSoundWanted() { return (settings.zen || settings.soundAlways) && settings.zenSound !== "off" && !sleeping && !videoPlaying && !resting; }
 /** The sound engine, set up once (null where the browser can't). */
 function ensureAudio() {
   audioReady ??= (async () => {
@@ -1968,6 +2007,7 @@ function checkSleep() {
     advance();
   }
   updateZenSound();
+  keepAwake();
   renderWeather();
   updateClock();
 }

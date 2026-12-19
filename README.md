@@ -24,27 +24,29 @@ The Mac app opens on its own when the Mac is idle. This web version is a page yo
 - **The date, time and weather can fade away**, if you like (Settings › Screen › Fade the date, time and weather, off at first): tick **Fade away after** and type how many seconds, such as 10. They show with each new photo, and whenever you move the mouse or tap, then fade slowly so the photo fills the screen. Untick it to keep them on.
 - **Sleeps overnight**, if you like (Settings › Sleep overnight, off at first): between the times you choose (10:00 PM to 7:00 AM at first), the photo fades to black, the controls, clock and weather go away, and no photos load. In the morning a fresh photo fades in by itself. Move the mouse (or tap) to see when it wakes, with a **Show photos anyway** button; **Space** does the same, until the morning.
 - **Full screen** with the ⤢ button or the **F** key. **Esc** leaves full screen.
-- **✕ to close**, top left as in the Mac app, whenever Pale Blue fills the screen: in full screen it leaves full screen; opened as an installed app on a Mac or PC it closes the window; on iPhone and iPad, where a Home Screen app can't close itself, it says to swipe up from the bottom of the screen.
+- **✕ to close**, top left as in the Mac app, whenever Pale Blue fills the screen. It always pauses the slideshow and stops the sound first, so nothing plays or loads in the background (▶ brings both back). Then, in full screen it leaves full screen; opened as an installed app on a Mac or PC it closes the window; on iPhone and iPad, where a Home Screen app can't close itself, it says to swipe up from the bottom of the screen.
 - Moving the mouse (or tapping) shows the controls and link buttons for a few seconds: **More by** the photographer, **This photo & related images**, and **More … photos** in the same category. Links open in a new tab, so the slideshow keeps playing.
 - **Click the photo** to hide the controls straight away: the credit, links and buttons fade a little faster than on their own. A small nudge of the mouse right after doesn't bring them back; a real move or another click does.
 - **‹ and ›** sit either side of the Pause button in the middle of the screen, and show with the other controls: previous and next photo. ‹ is dimmed when there's no earlier photo to go back to.
-- **Keeps the screen awake** for as long as you choose after your last mouse move or tap (5 minutes to 4 hours, or while the page is open), then lets it sleep as usual. Uses the browser's Screen Wake Lock, where available.
+- **Keeps the screen awake while the slideshow plays** (the default), so an iPhone or iPad doesn't go dark in the middle of the photos and music. Paused, asleep overnight or in the background, the screen sleeps as usual. Or choose a time instead: 5 minutes to 4 hours after your last mouse move or tap. Uses the browser's Screen Wake Lock (iPhone and iPad: iOS 18.4 or later from the Home Screen, 16.4 or later in Safari).
 
 ### iPhone, iPad and Mac
 - Works in portrait and landscape on iPhone, iPad and Mac. Turning the device adjusts the current photo; text and buttons stay clear of the notch, rounded corners and home bar, and Settings fits small screens.
 - **Full screen on iPhone and iPad:** open the site from your Home Screen (Share ⬆︎ → **Add to Home Screen**, then tap the new icon). It fills the whole screen like an app, and every control fades away with the rest of the interface. On iPhone and iPad the ⤢ button explains this. On iPad it also offers Safari's own full screen, but Safari then keeps its own ✕ on screen, which web pages can't hide. Opened from the Home Screen, the ⤢ button isn't shown, since it's already full screen.
-- Touch screens get bigger buttons, and a short guide to the gestures on the first visit.
+- **How to:** a short guide on the first visit shows each button with its icon and what it does, plus the keys (on a computer or an iPad) and the gestures (on a touch screen). It comes back any time from the **?** button (top right) or the ? key.
+- Touch screens get bigger buttons.
 
 ### Touch (iPhone and iPad)
 - **Swipe left**: next photo. **Swipe right**: previous photo. The photo follows your finger, and the next or previous one slides in beside it, as in the Photos app. Let go partway to stay on the current photo; a quick flick is enough.
 - **Tap**: show or hide the options: a **Pause** button in the middle with ‹ › beside it, the credit and links, Settings, download, ♥ and 👎.
 - **Double-tap**: add the photo to **Favorites** (a heart pops where you tapped).
 - **Press and hold**: open Settings.
+- **Swipe up** on the photo: pause and stop the sound, like ✕. Swiping up from the bottom edge to leave for the Home Screen or another app does the same, so Pale Blue rests in the background.
 
 ### Keyboard and mouse
 - **← and →** (or the **‹ ›** buttons beside Pause): previous and next photo (← goes back through the last 12).
 - **Space**: pause or play. **Double-click**: add the photo to Favorites. **L**: add the photo to Favorites, or remove it.
-- **F**: full screen. **Esc**: leave full screen, or close Settings.
+- **F**: full screen. **Esc**: leave full screen, or close Settings. **?**: the How to guide.
 - **Click the photo**: hide the controls (or show them).
 
 ### Zen mode
@@ -58,7 +60,7 @@ The Mac app opens on its own when the Mac is idle. This web version is a page yo
 - Its photos come from six extra searches in the photo list; each builder run refreshes two of them in turn (about two more Unsplash requests every 3 hours).
 
 ### Not for me (👎)
-- **The 👎 button** (below ♥) is the opposite of ♥. Click or tap it and two choices appear beside it: **Hide this photo**, or **Hide all by** the photographer. Pick one and the slideshow moves straight on to the next photo.
+- **The 👎 button** (below ♥) is the opposite of ♥. Click or tap it and two choices appear beside it: **Hide this photo**, or **Hide all by** the photographer. Pick one and the slideshow moves straight on to the next photo, and the hidden photo leaves the ← history too, so going back skips it.
 - Hidden photos and photographers never come back: not in any category, not offline, not in Favorites (hiding a favorite also takes it out of Favorites), and not when going back with ←.
 - Only the photo's ID or the photographer's username (and a name to show in Settings) is kept, in this browser. It costs no Unsplash requests.
 - Changed your mind? Settings › **Hidden with 👎** shows how many photos and photographers are hidden (hover to see the names), with a **Show them again** button.
