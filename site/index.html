@@ -196,7 +196,7 @@
       <!-- Zen mode and its sound -->
       <section class="pane" id="pane-sound" role="tabpanel" aria-labelledby="tab-sound" hidden>
       <h3>Zen mode <small>calming photos of water, greenery and wide views, a slower pace, and soothing sound</small></h3>
-      <label class="check"><input type="checkbox" id="zen"> Zen mode <small>(<a href="https://github.com/bearhenson/pale-blue/blob/main/docs/zen-mode-research.md" target="_blank" rel="noopener">why these choices?</a>)</small></label>
+      <label class="check"><input type="checkbox" id="zen"> Zen mode</label>
 
       <h3>Sound <small>calming sounds, made in your browser as they play</small></h3>
       <div class="zen-sound" id="zen-sound-row">
@@ -204,6 +204,18 @@
         <input type="range" id="zen-volume" min="0" max="1" step="0.05" aria-label="Volume">
       </div>
       <label class="check sound-always"><input type="checkbox" id="sound-always"> Play it outside Zen mode too</label>
+
+      <!-- The why behind Zen mode, in short (the full research is on GitHub) -->
+      <div class="zen-why">
+        <h3>Why Zen mode calms <small>what the research says</small></h3>
+        <p><b>Photos:</b> calm lake, misty forest, ocean shore, waterfall, green meadow, mountain valley. Water is the strongest single ingredient in restful scenes (four of the six have it), and greenery and wide views hold attention without effort. Very dark or loud red photos are skipped; each stays 30 seconds or more, with a slow fade.</p>
+        <p><b>Sounds:</b> nature sounds shift the body toward rest: water most for good feelings, birdsong most for stress. Waves roll in six times a minute, the calming breathing pace, and soft tones swell at that pace. Lo-fi beats stay slow and wordless, since slow tempos slow breathing and heart rate. All are made as they play.</p>
+        <p class="caveat">Most studies are small: Zen mode can help you wind down, but it isn’t a treatment.</p>
+        <p class="about-links">
+          <a class="pill-link" href="https://github.com/bearhenson/pale-blue/blob/main/docs/zen-mode-research.md" target="_blank" rel="noopener">Read the research</a>
+          <a class="pill-link" href="https://github.com/bearhenson/pale-blue-web#zen-mode" target="_blank" rel="noopener">How Zen mode works</a>
+        </p>
+      </div>
       </section>
 
       <!-- The screen: awake, clock, weather, night and sleep -->

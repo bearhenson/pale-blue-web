@@ -33,7 +33,7 @@ A frosted panel in five tabs, so each part fits a small screen:
 | Tab | What's in it |
 | --- | --- |
 | Photos | Categories (folded to one line that says what's chosen; tap to open, with Edit list and Add your own), time on each photo, transition, filter |
-| Zen & Sound | Zen mode, its sound and volume, Play it outside Zen mode too ("Zen" on phones, so the tabs fit) |
+| Zen & Sound | Zen mode, its sound and volume, Play it outside Zen mode too ("Zen" on phones, so the tabs fit); under a thin line, Why Zen mode calms (Photos, Sounds, a caveat in small grey type, and two pill links: Read the research, How Zen mode works), sized so the tab still fits the iPad mini without scrolling |
 | Screen | Keep the screen awake, clock, weather, fade the date, time and weather, night mode, sleep overnight |
 | Favorites | Export and Import ♥ Favorites, Hidden with 👎 |
 | About | The tagline, why Pale Blue exists, why "Pale Blue" (Voyager 1's pale blue dot, with Carl Sagan's words in the serif), two pill links (Sagan's Pale Blue Dot at The Planetary Society, Voyager's photo at NASA), credits |

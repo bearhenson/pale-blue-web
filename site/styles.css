@@ -586,8 +586,15 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
 }
 .about-pane blockquote cite { display: block; margin-top: 4px; font: 400 12.5px var(--sans); opacity: 0.7; }
 .about-pane p:not(.about-links) a { color: #A9D4F5; }
-.about-pane .about-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
-.about-pane .about-links a { color: #fff; white-space: normal; }
+.about-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.about-links a { color: #fff; white-space: normal; }
+/* Zen & Sound: the why behind Zen mode, under its settings, in small type. */
+.zen-why { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); max-width: 36em; }
+.zen-why p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; opacity: 0.9; }
+.zen-why p b { font-weight: 600; }
+.zen-why h3 { margin-top: 0; }
+.zen-why .about-links { margin: 2px 0 0; }
+.zen-why .caveat { font-size: 12px; opacity: 0.6; margin-bottom: 4px; }
 /* The one-line menus that stand in for button bars on phones (app.js). */
 .seg-select { display: none; }
 /* A category's note, such as "(time of day & season)", wraps under its name. */

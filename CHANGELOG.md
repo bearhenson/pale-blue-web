@@ -5,6 +5,7 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 ## 2026-12-19
 
 ### Added
+- Settings › Zen & Sound explains why Zen mode calms: which photos and sounds it picks and what the research says, with links to the full research.
 - An About tab in Settings: why Pale Blue exists, how the name comes from Carl Sagan's "pale blue dot", and links to his words and Voyager's photo. The credits moved there from Favorites.
 - The date, time and weather can fade away a few seconds after each new photo (Settings › Screen › Fade the date, time and weather), so the photo fills the screen.
 
