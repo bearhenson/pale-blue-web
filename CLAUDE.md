@@ -7,6 +7,9 @@ The owner isn't a web developer. So:
 - Explain what you changed in plain language, briefly, and say how to try it (see "Run it locally" in the README).
 - Prefer small, focused changes.
 
+## How to write code: Ponytail
+`AGENTS.md` holds the Ponytail rules ([github.com/DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail), MIT license): solve the whole problem with the least new code, reuse what's already here, add nothing nobody asked for, and end each reply with what you skipped and any risk. Read it and follow it for every code change. Where it and this file differ, this file wins: the README, CHANGELOG, decision records and Notion steps below are part of finishing a change, never "extra". Don't edit `AGENTS.md` except to update it from Ponytail.
+
 ## The name
 Pale Blue · Web was called **Nature Frames · Web** until December 2026 (repo `nature-frames-web`, site `bearhenson.github.io/nature-frames-web/`, now `bearhenson.github.io/pale-blue-web/`). Some identifiers keep the old name on purpose: the `localStorage` keys (`natureframes-web…`, so visitors keep their settings and Favorites), `utm_source=nature_frames`, and the Favorites format `nature-frames-favorites`. Don't rename them. The search Worker was renamed from `nature-frames-search` to `pale-blue-search` in December 2026 (same KV store and secret). Logo files and rules: `BRAND.md` and `brand/`; `site/icon.svg`, `icon-180.png` and `icon-512.png` are the Pale Blue app icon.
 
