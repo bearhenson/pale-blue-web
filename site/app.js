@@ -1605,6 +1605,7 @@ function showCoach(always = false) {
   if (!always && localStorage.getItem(STORE + "-guided")) return;
   if (settingsOpen()) return void setTimeout(showCoach, 2500); // after Settings, on the first visit
   hideControls(true);
+  for (const d of document.querySelectorAll("#coach details")) d.open = false; // starts folded each time
   $("coach").hidden = false;
   $("coach-ok").focus({ preventScroll: true });
   $("coach").querySelector(".card").scrollTop = 0;

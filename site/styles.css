@@ -288,7 +288,18 @@ body {
 #coach dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; font-size: 14px; }
 #coach dt { font-weight: 600; white-space: nowrap; }
 #coach dd { margin: 0; opacity: 0.88; }
-.guide-ways { display: grid; gap: 0 28px; }
+.guide-ways { display: grid; gap: 0 28px; align-items: start; }
+/* The folding parts: a heading with a chevron that turns when open. */
+.guide-fold { border-top: 1px solid var(--line); }
+.guide-fold summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+  padding: 12px 0; font-size: 15px; font-weight: 600; min-height: 24px;
+}
+.guide-fold summary::-webkit-details-marker { display: none; }
+.guide-fold summary small { font-weight: 400; opacity: 0.6; font-size: 12.5px; }
+.guide-fold summary svg { flex: 0 0 auto; font-size: 13px; stroke-width: 2.4; transition: transform 0.2s var(--ease); }
+.guide-fold[open] summary svg { transform: rotate(90deg); }
+.guide-fold[open] > :last-child { margin-bottom: 14px; }
 /* Only what this screen has: taps on touch screens, keys elsewhere (an iPad
    may have a keyboard too, a phone won't). */
 body.touch #coach .if-mouse, body:not(.touch) #coach .if-touch, body.phone #coach .if-keys { display: none; }

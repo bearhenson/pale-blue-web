@@ -5,6 +5,7 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 ## 2026-12-19
 
 ### Added
+- The How to guide's parts (the buttons, the keys, the gestures) fold open and closed, and start folded, so it takes little room.
 - A "How to" guide on the first visit shows each button with its icon and what it does, plus the keys and gestures. The new **?** button (or the ? key) brings it back.
 - Swiping up on the photo pauses the slideshow and stops the sound, like ✕. On iPhone and iPad, leaving for the Home Screen or another app does the same.
 - A ✕ at the top left closes Pale Blue when it fills the screen (full screen, or opened as an app), as on the Mac. iPhone and iPad don't let a Home Screen app close itself, so there it says to swipe up.

@@ -33,7 +33,7 @@ The Mac app opens on its own when the Mac is idle. This web version is a page yo
 ### iPhone, iPad and Mac
 - Works in portrait and landscape on iPhone, iPad and Mac. Turning the device adjusts the current photo; text and buttons stay clear of the notch, rounded corners and home bar, and Settings fits small screens.
 - **Full screen on iPhone and iPad:** open the site from your Home Screen (Share ⬆︎ → **Add to Home Screen**, then tap the new icon). It fills the whole screen like an app, and every control fades away with the rest of the interface. On iPhone and iPad the ⤢ button explains this. On iPad it also offers Safari's own full screen, but Safari then keeps its own ✕ on screen, which web pages can't hide. Opened from the Home Screen, the ⤢ button isn't shown, since it's already full screen.
-- **How to:** a short guide on the first visit shows each button with its icon and what it does, plus the keys (on a computer or an iPad) and the gestures (on a touch screen). It comes back any time from the **?** button (top right) or the ? key.
+- **How to:** a short guide on the first visit shows each button with its icon and what it does, plus the keys (on a computer or an iPad) and the gestures (on a touch screen). Each part folds open and closed, and starts folded, so the guide stays small. It comes back any time from the **?** button (top right) or the ? key.
 - Touch screens get bigger buttons.
 
 ### Touch (iPhone and iPad)
