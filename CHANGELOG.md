@@ -5,6 +5,8 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 ## 2026-12-19
 
 ### Added
+- A "How to" guide on the first visit shows each button with its icon and what it does, plus the keys and gestures. The new **?** button (or the ? key) brings it back.
+- Swiping up on the photo pauses the slideshow and stops the sound, like ✕. On iPhone and iPad, leaving for the Home Screen or another app does the same.
 - A ✕ at the top left closes Pale Blue when it fills the screen (full screen, or opened as an app), as on the Mac. iPhone and iPad don't let a Home Screen app close itself, so there it says to swipe up.
 - Dates in About and Credits, and on NASA's whole-Earth pictures, follow your own language and region settings, and Credits link to everything they credit.
 - Credits have their own tab in Settings, to the right of About, and say Pale Blue was created by Scott Henson and Claude and is freely available.
@@ -14,7 +16,14 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 - An About tab in Settings: why Pale Blue exists, how the name comes from Carl Sagan's "pale blue dot", and links to his words and Voyager's photo. The credits moved there from Favorites.
 - The date, time and weather can fade away a few seconds after each new photo (Settings › Screen › Fade the date, time and weather), so the photo fills the screen.
 
+### Changed
+- ✕ now also pauses the slideshow and stops the sound, so nothing keeps playing or loading in the background.
+- The screen stays awake while the slideshow plays (the new default), so an iPhone or iPad no longer goes dark a few minutes in; paused or in the background it sleeps as usual. The timed choices are still in Settings › Screen.
+- Credits in Settings use two columns on wide screens such as an iPad in landscape, so they fit without scrolling.
+
 ### Fixed
+- A photo hidden with 👎 no longer comes back when you go back through the history.
+- Wide photos pan across an iPhone in portrait again, as they do on an iPad.
 - The controls now fade away a few seconds after you stop using the mouse or tapping, even while paused.
 - Downloads (⤓) stop being reported to Unsplash while its hourly allowance is nearly used, like typed searches, so nobody can use up the requests the photo list and the Mac app need.
 - If the 3-hourly photo refresh can't read the live photo list, it now skips that run instead of publishing a much shorter list.
