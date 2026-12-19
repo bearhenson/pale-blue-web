@@ -28,6 +28,8 @@ Swipe left or right for the next or previous photo (the photo follows the finger
 
 The How to guide shows on the first visit (after Settings, when that opens first) and from the ? button or key: each button with its own icon (copied from the real button), then the keys (computers and iPads) and the gestures (touch screens), in two columns where there's room. Each of those parts folds open and closed with a chevron, folded each time the guide opens, so it fits a phone without scrolling.
 
+Each round button's tooltip is its line from the guide, without the icon. Desktop browsers show it as the usual tooltip. On touch screens, where Safari shows none, a mouse or trackpad resting on a button gets the same words in a small dark pill beside it, or above ‹ ❚❚ ›, which fades with the buttons.
+
 ## Settings
 
 A frosted panel in six tabs, so each part fits a small screen:

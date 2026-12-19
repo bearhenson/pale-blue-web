@@ -720,3 +720,11 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
   .tabs { margin-top: 8px; }
   .panel .welcome { display: none; }
 }
+
+/* Hover tip for a mouse on an iPhone or iPad (app.js), where Safari shows no title tooltips. */
+#tip {
+  position: fixed; z-index: 50; max-width: min(300px, 70vw); padding: 7px 12px; border-radius: 10px;
+  background: rgba(0,0,0,0.6); color: #fff; font-size: 13px; font-weight: 500; line-height: 1.35; pointer-events: none;
+}
+#tip[hidden] { display: none; }
+body:not(.controls) #tip { display: none; } /* fades with the buttons */
