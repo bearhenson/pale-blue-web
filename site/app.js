@@ -1085,7 +1085,7 @@ function span(...parts) {
 }
 
 // Settings in five tabs: Photos, Zen & Sound, Screen, Favorites, About.
-const TABS = ["photos", "sound", "screen", "favorites", "about"];
+const TABS = ["photos", "sound", "screen", "favorites", "about", "credits"];
 function showTab(name, focus = false) {
   if (name !== "about") stopVideo();
   for (const t of TABS) {

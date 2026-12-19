@@ -28,7 +28,7 @@ Swipe left or right for the next or previous photo (the photo follows the finger
 
 ## Settings
 
-A frosted panel in five tabs, so each part fits a small screen:
+A frosted panel in six tabs, so each part fits a small screen:
 
 | Tab | What's in it |
 | --- | --- |
@@ -36,16 +36,17 @@ A frosted panel in five tabs, so each part fits a small screen:
 | Zen & Sound | Zen mode, its sound and volume, Play it outside Zen mode too ("Zen" on phones, so the tabs fit); under a thin line, Why Zen mode calms (Photos, Sounds, a caveat in small grey type, and two pill links: Read the research, How Zen mode works), sized so the tab still fits the iPad mini without scrolling |
 | Screen | Keep the screen awake, clock, weather, fade the date, time and weather, night mode, sleep overnight |
 | Favorites | Export and Import ♥ Favorites, Hidden with 👎 |
-| About | The tagline, why Pale Blue exists, why "Pale Blue" (Voyager 1's pale blue dot, with Carl Sagan's words in the serif), Carl Sagan reading it (a small 16:9 poster beside the name's story, under it on phones, drawn like the logo, with a round glass ▶; a click puts YouTube's player in its place; ⤢ Full screen and Watch on YouTube under it), two pill links (Sagan's Pale Blue Dot at The Planetary Society, Voyager's photo at NASA), credits |
+| About | The tagline, why Pale Blue exists, why "Pale Blue" (Voyager 1's pale blue dot, with Carl Sagan's words in the serif), Carl Sagan reading it (a small 16:9 poster beside the name's story, under it on phones, drawn like the logo, with a round glass ▶; a click puts YouTube's player in its place; ⤢ Full screen and Watch on YouTube under it), two pill links (Sagan's Pale Blue Dot at The Planetary Society, Voyager's photo at NASA) |
+| Credits | The tagline (“Made with care, free for everyone.”), who made Pale Blue (Scott Henson and Claude, an AI by Anthropic) and that it's freely available, then Photos (Unsplash; NASA's three sources, as NASA asks), Carl Sagan (his book, the estate's video, the Voyager photo) and Also (weather, maps, sound) |
 
 The heading, the tabs and Done stay put while a tab scrolls, and the panel keeps one height, so switching tabs doesn't make it jump. On the first visit Settings opens on Photos with the categories open, and Done reads Start.
 
 ## Small screens
 
-The design points are an **iPad mini in landscape** (1133 × 744) and an **iPhone mini in portrait** (375 wide). On the iPad mini every settings tab fits without scrolling (About, which is reading, scrolls). On phones (640 px wide or less):
+The design points are an **iPad mini in landscape** (1133 × 744) and an **iPhone mini in portrait** (375 wide). On the iPad mini every settings tab fits without scrolling (About and Credits, which are reading, scroll). On phones (640 px wide or less):
 - a setting's name and its menu share one line, with the description in small text under the name;
 - the rows of buttons (Transition, Filter, Clock, Weather) become one-line menus, kept in step with the buttons;
-- the tabs take the width their names need, so all five fit (down to 320 px);
+- the tabs take the width their names need, so all six fit (down to 320 px);
 - category notes wrap under their names, and Done fills the width at the bottom.
 
 On short screens (phones in landscape) the heading shrinks and the welcome line hides.
