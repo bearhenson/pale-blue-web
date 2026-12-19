@@ -408,6 +408,14 @@ function isNASALink(s) {
 const NASA_MORE = "https://images.nasa.gov/";
 /** Wikipedia's search: straight to the article when the name matches one. */
 function wikipediaURL(term) { return `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(term)}`; }
+// Dates follow the reader's own settings (language and region), wherever they show.
+const longDate = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(undefined, { dateStyle: "long", timeZone: "UTC" });
+for (const t of document.querySelectorAll("time[datetime]")) t.textContent = longDate(t.dateTime);
+// EPIC titles end with the day, written US-style by the builder: show it the reader's way.
+function shownTitle(p) {
+  const day = p.kind === "epic" && /[?&]date=(\d{4}-\d{2}-\d{2})/.exec(p.page || "")?.[1];
+  return day ? p.title.replace(/, [A-Z][a-z]+ \d{1,2}, \d{4}$/, `, ${longDate(day)}`) : p.title;
+}
 function categoryTitle(slug) { return catalogue.categories.find((c) => c.slug === slug)?.title; }
 function isHidden(slug) { return !!catalogue.categories.find((c) => c.slug === slug)?.hidden; }
 /** Where a category's "More … photos" link goes on Unsplash. */
@@ -447,7 +455,7 @@ let timer = null, creditTimer = null, busy = false;
 
 async function preload(item, quick = false) {
   const img = new Image();
-  img.alt = item.photo.title;
+  img.alt = shownTitle(item.photo);
   img.decoding = "async";
   // Going back or forward reuses the exact image already downloaded.
   img.src = item.src || imageURL(item.photo, quick);
@@ -672,7 +680,7 @@ function renderCredit() {
     : slug.startsWith("zen-") ? `Zen · ${categoryTitle(slug)}` : categoryTitle(slug);
   $("kicker").textContent = title || "Unsplash";
   updateHeart();
-  $("title").textContent = photo.title;
+  $("title").textContent = shownTitle(photo);
   const byline = $("byline");
   // NASA: a sentence or two on what the picture shows.
   const about = $("about");
@@ -794,7 +802,19 @@ function updateHint() {
     : canFullscreen ? "F for full screen   ·   ← →   ·   Space pauses   ·   double-click to favorite"
     : "← → previous / next   ·   Space pauses   ·   double-click to favorite";
   $("fullscreen").title = full ? "Leave full screen (Esc)" : "Full screen (F)";
+  // ✕ only when Pale Blue fills the screen: a Home Screen or installed app,
+  // or the browser's full screen (where it leaves full screen).
+  $("close").hidden = !(homeScreen || full);
+  $("close").title = full ? "Leave full screen (Esc)" : "Close Pale Blue";
 }
+// A page can close its own installed-app window (on a Mac or PC), but iPhone
+// and iPad keep Home Screen apps open: there, say how to close it.
+$("close").onclick = () => {
+  if (fullscreenElement()) return void (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+  window.close();
+  setTimeout(() => note(touch ? "To close Pale Blue, swipe up from the bottom of the screen (or press the Home button)."
+    : "To close Pale Blue, close its window."), 300);
+};
 function flashHint() {
   document.body.classList.add("hint");
   setTimeout(() => document.body.classList.remove("hint"), (CREDIT_SECONDS + 2) * 1000);
@@ -876,9 +896,9 @@ function creditsNote(p, slug) {
     // Picture of the Day with a named owner belongs to them.
     const owned = p.kind === "apod" && p.name !== "NASA";
     return [
-      `# ${esc(p.title)}`, "",
+      `# ${esc(shownTitle(p))}`, "",
       `Image: ${esc(p.name)} · [${esc(p.via || "NASA")}](${p.profile})`, "",
-      `- **This image at NASA:** [${esc(p.title)}](${p.page})`,
+      `- **This image at NASA:** [${esc(shownTitle(p))}](${p.page})`,
       ...(p.about ? [`- **What it shows:** ${esc(p.about)}`] : []),
       ...(p.wiki ? [`- **Learn more:** [Wikipedia](${wikipediaURL(p.wiki)})`] : []),
       owned ? `- **Rights:** © ${esc(p.name)}. Ask them before using it beyond personal viewing.`
@@ -1085,8 +1105,9 @@ function span(...parts) {
 }
 
 // Settings in five tabs: Photos, Zen & Sound, Screen, Favorites, About.
-const TABS = ["photos", "sound", "screen", "favorites", "about"];
+const TABS = ["photos", "sound", "screen", "favorites", "about", "credits"];
 function showTab(name, focus = false) {
+  if (name !== "about") stopVideo();
   for (const t of TABS) {
     const on = t === name;
     $(`tab-${t}`).setAttribute("aria-selected", on);
@@ -1227,12 +1248,63 @@ function checkNight() {
 }
 setInterval(checkNight, 60000);
 
+// About: Carl Sagan reading Pale Blue Dot. YouTube's player (privacy-enhanced)
+// replaces the poster when it's clicked, so nothing loads from YouTube before.
+// Zen sound rests while it plays; it stops when Settings closes or the tab changes.
+// cc_load_policy=3 asks for captions off; enablejsapi lets the page switch them off again below.
+const SAGAN_VIDEO = "https://www.youtube-nocookie.com/embed/GO5FwsblpT8?autoplay=1&rel=0&playsinline=1"
+  + "&cc_load_policy=3&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+var videoPlaying = false; // var: read by zenSoundWanted(), which may run before this line
+function playVideo() {
+  const f = document.createElement("iframe");
+  f.src = SAGAN_VIDEO;
+  f.title = "Carl Sagan's Pale Blue Dot (YouTube)";
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  // Captions off: YouTube can turn them on by itself, so once the player says
+  // it's playing, unload its captions (the player's own "unloadModule").
+  f.onload = () => f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "sagan" }), "*");
+  $("video-play").hidden = true;
+  $("sagan-video").append(f);
+  videoPlaying = true;
+  updateZenSound();
+}
+function stopVideo() {
+  if (!videoPlaying) return;
+  $("sagan-video").querySelector("iframe")?.remove();
+  $("video-play").hidden = false;
+  videoPlaying = false;
+  updateZenSound();
+}
+$("video-play").onclick = playVideo;
+addEventListener("message", (e) => {
+  const f = $("sagan-video").querySelector("iframe");
+  if (!f || e.source !== f.contentWindow || typeof e.data !== "string") return;
+  let m; try { m = JSON.parse(e.data); } catch { return; }
+  const state = m.event === "onStateChange" ? m.info : m.info?.playerState;
+  if (state !== 1 || f.dataset.captionsOff) return; // once, so the CC button still works
+  f.dataset.captionsOff = "1";
+  const off = () => f.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "unloadModule", args: ["captions"] }), "*");
+  off(); setTimeout(off, 1000); // again in a moment, in case the captions load just after playing starts
+});
+// Full screen, where the browser can (not iPhone: YouTube's own button does it there).
+const videoBox = $("sagan-video");
+const fullscreen = videoBox.requestFullscreen ? () => videoBox.requestFullscreen()
+  : videoBox.webkitRequestFullscreen ? () => videoBox.webkitRequestFullscreen() : null;
+$("video-full").hidden = !fullscreen;
+$("video-full").onclick = () => {
+  if (!videoPlaying) playVideo();
+  fullscreen?.()?.catch?.(() => {});
+};
+
 function openSettings() {
   $("settings").hidden = false;
   activateControls();
   $("done").focus();
 }
 function closeSettings() {
+  stopVideo();
   $("settings").hidden = true;
   $("welcome").hidden = true;
   $("done").textContent = "Done";
@@ -1673,7 +1745,7 @@ function zenSuits(hex) {
 // engine is asked to start right inside that click, tap or key (no waiting
 // first), or Safari and Chrome keep it silent.
 let audio = null, audioCtx = null, audioReady = null, audioStop = null, audioWaiting = false;
-function zenSoundWanted() { return (settings.zen || settings.soundAlways) && settings.zenSound !== "off" && !sleeping; }
+function zenSoundWanted() { return (settings.zen || settings.soundAlways) && settings.zenSound !== "off" && !sleeping && !videoPlaying; }
 /** The sound engine, set up once (null where the browser can't). */
 function ensureAudio() {
   audioReady ??= (async () => {

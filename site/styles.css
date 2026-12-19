@@ -222,6 +222,7 @@ body {
   #links { gap: 8px; margin-top: 14px; }
   .pill-link { font-size: 12.5px; }
   #chrome { top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 14px); }
+  #close { top: calc(env(safe-area-inset-top) + 12px); left: calc(env(safe-area-inset-left) + 14px); }
   .panel { padding: 22px 18px 18px; border-radius: 18px; }
   .panel h2 { font-size: 26px; }
   .grid { grid-template-columns: 1fr 1fr; }
@@ -355,6 +356,16 @@ body:has(#fsinfo:not([hidden])) #playpause { opacity: 0; pointer-events: none; }
   opacity: 0; transition: opacity 0.4s var(--ease);
 }
 body.paused #paused-pill { opacity: 0.95; }
+/* ✕, top left where the Mac's is: shows and fades with the other controls.
+   The Paused pill moves over beside it. */
+#close {
+  position: fixed; top: max(28px, calc(env(safe-area-inset-top) + 12px)); left: max(32px, calc(env(safe-area-inset-left) + 16px));
+  opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease);
+}
+#close[hidden] { display: none; }
+body.controls #close { opacity: 1; pointer-events: auto; }
+body:has(#settings:not([hidden])) #close, body.sleeping #close { opacity: 0; pointer-events: none; }
+body:has(#close:not([hidden])) #paused-pill { left: calc(max(32px, calc(env(safe-area-inset-left) + 16px)) + 56px); }
 body:has(#settings:not([hidden])) #paused-pill, body.sleeping #paused-pill { opacity: 0; }
 #playpause.is-paused .i-play { display: block; }
 #playpause.is-paused .i-pause { display: none; }
@@ -575,6 +586,7 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
 .tabs button[aria-selected="true"] { background: rgba(255,255,255,0.2); opacity: 1; }
 .footer { flex: 0 0 auto; justify-content: flex-end; margin-top: 14px; }
 .pane .about { margin: 0; line-height: 1.5; }
+.pane .about + .about { margin-top: 8px; }
 /* About: why Pale Blue exists and where the name comes from. Easy reading:
    short lines, the serif of the heading for the tagline and Sagan's words. */
 .about-pane { max-width: 36em; font-size: 14px; line-height: 1.55; }
@@ -588,6 +600,45 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
 .about-pane p:not(.about-links) a { color: #A9D4F5; }
 .about-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
 .about-links a { color: #fff; white-space: normal; }
+/* About: Carl Sagan's Pale Blue Dot video. A poster drawn like the logo (a pale
+   blue dot in a sunbeam on deep space) until it's clicked, then YouTube's player
+   in the same 16:9 box. */
+.video { position: relative; aspect-ratio: 16 / 9; margin: 2px 0 6px; border-radius: 14px; overflow: hidden; background: #0E1A2B; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-card {
+  position: absolute; inset: 0; width: 100%; border: 1px solid var(--line); border-radius: 14px; cursor: pointer;
+  padding: 0; color: #EAF3FB; text-align: left;
+  background:
+    linear-gradient(104deg, transparent 38%, rgba(232,201,160,0.05) 44%, rgba(232,201,160,0.28) 50%, rgba(232,201,160,0.05) 56%, transparent 62%),
+    radial-gradient(ellipse at 30% 20%, #16263d, #0E1A2B 70%);
+}
+.video-dot { position: absolute; left: 61%; top: 47%; width: 5px; height: 5px; border-radius: 50%; background: #A9D4F5; box-shadow: 0 0 6px #A9D4F5; }
+.video-button {
+  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--glass); border: 1px solid rgba(255,255,255,0.35);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform 0.2s var(--ease), background 0.2s;
+}
+.video-button svg { width: 24px; height: 24px; fill: #fff; margin-left: 3px; }
+.video-card:hover .video-button, .video-card:focus-visible .video-button { transform: scale(1.08); background: rgba(255,255,255,0.18); }
+.video-text { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; }
+.video-text b { font: italic 400 18px/1.25 var(--serif); }
+.video-text small { font-size: 12px; opacity: 0.7; }
+.about-pane .video-link { margin: 0 0 14px; font-size: 12.5px; display: flex; gap: 14px; }
+.about-pane .video-link .link-button { color: #A9D4F5; font-size: 12.5px; padding: 0; }
+/* Wide screens: the story of the name and the video side by side, so the
+   video fits in view; phones keep one column. */
+@media (min-width: 700px) {
+  .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .name-row .video { margin-top: 18px; }
+  .name-row .video-text b { font-size: 15px; }
+  .name-row .video-button { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+  .name-row .video-button svg { width: 20px; height: 20px; }
+}
+/* Full screen: the player fills the screen (Esc comes back). */
+.video:fullscreen { border-radius: 0; }
+.video:-webkit-full-screen { border-radius: 0; }
+.about-pane .video-link a::after { content: " ↗"; }
+
 /* Zen & Sound: the why behind Zen mode, under its settings, in small type. */
 .zen-why { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); max-width: 36em; }
 .zen-why p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; opacity: 0.9; }
@@ -605,8 +656,8 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
 @media (max-width: 640px) {
   .panel { height: calc(100dvh - 32px); }
   .tabs { margin-top: 12px; }
-  .tabs button { flex: 1 1 auto; font-size: 13px; padding: 8px 3px; }  /* widths follow the words, so five fit */
-  .tabs .wide { display: none; }  /* "Zen" alone, so the five tabs fit */
+  .tabs button { flex: 1 1 auto; font-size: 13px; padding: 8px 3px; }  /* widths follow the words, so six fit */
+  .tabs .wide { display: none; }  /* "Zen" alone, so the six tabs fit */
   .panel h3 small { display: block; margin: 2px 0 0; }
   .setting.inline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
   .setting.inline h3 { margin: 0; flex: 1 1 auto; min-width: 0; }
@@ -614,6 +665,10 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
   .setting.inline .seg-select, .setting.inline select { display: block; flex: 0 0 auto; max-width: 52%; }
   .footer { flex-direction: row; justify-content: stretch; margin-top: 12px; }
   .footer #done { flex: 1; }
+}
+/* The narrowest phones (320 px): smaller tab names, so all six still fit. */
+@media (max-width: 360px) {
+  .tabs button { font-size: 11.5px; padding: 7px 1px; }
 }
 /* Short screens (phones in landscape): the heading is smaller. */
 @media (max-height: 520px) {
