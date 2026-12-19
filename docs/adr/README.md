@@ -8,6 +8,7 @@ Short notes on the big choices in Pale Blue · Web: what we decided, why, and wh
 | 0002 | `0002-search-worker.md`: a Cloudflare Worker answers typed searches | Accepted |
 | 0003 | `0003-keep-old-identifiers.md`: keep the Nature Frames identifiers after the rename | Accepted |
 | 0004 | `0004-sagan-video-youtube-player.md`: play Carl Sagan's Pale Blue Dot video with YouTube's own player | Accepted |
+| 0005 | `0005-ponytail-coding-rules.md`: follow the Ponytail coding rules in `AGENTS.md` | Accepted |
 
 ## Writing a new one
 
