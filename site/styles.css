@@ -222,6 +222,7 @@ body {
   #links { gap: 8px; margin-top: 14px; }
   .pill-link { font-size: 12.5px; }
   #chrome { top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 14px); }
+  #close { top: calc(env(safe-area-inset-top) + 12px); left: calc(env(safe-area-inset-left) + 14px); }
   .panel { padding: 22px 18px 18px; border-radius: 18px; }
   .panel h2 { font-size: 26px; }
   .grid { grid-template-columns: 1fr 1fr; }
@@ -355,6 +356,16 @@ body:has(#fsinfo:not([hidden])) #playpause { opacity: 0; pointer-events: none; }
   opacity: 0; transition: opacity 0.4s var(--ease);
 }
 body.paused #paused-pill { opacity: 0.95; }
+/* ✕, top left where the Mac's is: shows and fades with the other controls.
+   The Paused pill moves over beside it. */
+#close {
+  position: fixed; top: max(28px, calc(env(safe-area-inset-top) + 12px)); left: max(32px, calc(env(safe-area-inset-left) + 16px));
+  opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease);
+}
+#close[hidden] { display: none; }
+body.controls #close { opacity: 1; pointer-events: auto; }
+body:has(#settings:not([hidden])) #close, body.sleeping #close { opacity: 0; pointer-events: none; }
+body:has(#close:not([hidden])) #paused-pill { left: calc(max(32px, calc(env(safe-area-inset-left) + 16px)) + 56px); }
 body:has(#settings:not([hidden])) #paused-pill, body.sleeping #paused-pill { opacity: 0; }
 #playpause.is-paused .i-play { display: block; }
 #playpause.is-paused .i-pause { display: none; }

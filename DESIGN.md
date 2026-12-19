@@ -14,13 +14,13 @@ How the website looks and behaves on screen, as of 18 December 2026. The logo, c
 
 | Place | What sits there |
 | --- | --- |
-| Top left | The "❚❚ Paused · tap ▶ to play" pill (or "Space to play"), while paused |
+| Top left | ✕ when Pale Blue fills the screen (shows and fades with the controls), then the "❚❚ Paused · tap ▶ to play" pill (or "Space to play"), while paused |
 | Top right | The hint pill, ⤢ full screen, ⚙︎ Settings; below them ⤓ download, ♥ Favorites, 👎 Not for me |
 | Middle | ‹ previous, ❚❚ Pause / ▶ Play, › next, side by side. While playing, a thin white ring around Pause fills up until the next photo. "❚❚ Paused" or "▶ Playing" pops up just above it for a moment |
 | Bottom left | The credit: category, title (serif), byline, place, the small map and local time, the link pills |
 | Bottom right | Weather above the clock (both optional). They stay on, or fade away a chosen number of seconds after each new photo and come back with the controls. In portrait the credit sits just above them |
 
-There's no ✕: a web page is closed with the browser. All controls stay clear of the notch, rounded corners and home bar (`env(safe-area-inset-*)`).
+The ✕ (top left, as on the Mac; the Paused pill sits beside it) shows only when Pale Blue fills the screen: in full screen it leaves full screen, in an installed app window it closes it, and on iPhone and iPad (where a Home Screen app can't close itself) it says to swipe up. In an ordinary browser tab there's no ✕: the page is closed with the browser. All controls stay clear of the notch, rounded corners and home bar (`env(safe-area-inset-*)`).
 
 ## Touch
 

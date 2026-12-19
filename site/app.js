@@ -802,7 +802,19 @@ function updateHint() {
     : canFullscreen ? "F for full screen   ·   ← →   ·   Space pauses   ·   double-click to favorite"
     : "← → previous / next   ·   Space pauses   ·   double-click to favorite";
   $("fullscreen").title = full ? "Leave full screen (Esc)" : "Full screen (F)";
+  // ✕ only when Pale Blue fills the screen: a Home Screen or installed app,
+  // or the browser's full screen (where it leaves full screen).
+  $("close").hidden = !(homeScreen || full);
+  $("close").title = full ? "Leave full screen (Esc)" : "Close Pale Blue";
 }
+// A page can close its own installed-app window (on a Mac or PC), but iPhone
+// and iPad keep Home Screen apps open: there, say how to close it.
+$("close").onclick = () => {
+  if (fullscreenElement()) return void (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+  window.close();
+  setTimeout(() => note(touch ? "To close Pale Blue, swipe up from the bottom of the screen (or press the Home button)."
+    : "To close Pale Blue, close its window."), 300);
+};
 function flashHint() {
   document.body.classList.add("hint");
   setTimeout(() => document.body.classList.remove("hint"), (CREDIT_SECONDS + 2) * 1000);

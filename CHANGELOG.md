@@ -5,6 +5,7 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 ## 2026-12-19
 
 ### Added
+- A ✕ at the top left closes Pale Blue when it fills the screen (full screen, or opened as an app), as on the Mac. iPhone and iPad don't let a Home Screen app close itself, so there it says to swipe up.
 - Dates in About and Credits, and on NASA's whole-Earth pictures, follow your own language and region settings, and Credits link to everything they credit.
 - Credits have their own tab in Settings, to the right of About, and say Pale Blue was created by Scott Henson and Claude and is freely available.
 - Settings › About plays Carl Sagan reading Pale Blue Dot (the official video) right in place, small beside the story, with a Full screen button to see it bigger.
