@@ -15,7 +15,7 @@ How the website looks and behaves on screen, as of 18 December 2026. The logo, c
 | Place | What sits there |
 | --- | --- |
 | Top left | ✕ when Pale Blue fills the screen (shows and fades with the controls), then the "❚❚ Paused · tap ▶ to play" pill (or "Space to play"), while paused |
-| Top right | The hint pill, ? How to, ⤢ full screen, ⚙︎ Settings; below them ⤓ download, ♥ Favorites, 👎 Not for me |
+| Top right | The hint pill and ? How to; below ?, in one column: ⚙︎ Settings, ⤢ full screen, ⤓ download, ♥ Favorites, 👎 Not for me (as on the Mac; it fits even an iPhone mini on its side) |
 | Middle | ‹ previous, ❚❚ Pause / ▶ Play, › next, side by side. While playing, a thin white ring around Pause fills up until the next photo. "❚❚ Paused" or "▶ Playing" pops up just above it for a moment |
 | Bottom left | The credit: category, title (serif), byline, place, the small map and local time, the link pills |
 | Bottom right | Weather above the clock (both optional). They stay on, or fade away a chosen number of seconds after each new photo and come back with the controls. In portrait the credit sits just above them |
@@ -27,6 +27,8 @@ The ✕ (top left, as on the Mac; the Paused pill sits beside it) shows only whe
 Swipe left or right for the next or previous photo (the photo follows the finger), tap for the options, double-tap for ♥, press and hold for Settings, swipe up to pause and stop the sound (like ✕; leaving for another app does the same). Touch screens get bigger targets (44 px).
 
 The How to guide shows on the first visit (after Settings, when that opens first) and from the ? button or key: each button with its own icon (copied from the real button), then the keys (computers and iPads) and the gestures (touch screens), in two columns where there's room. Each of those parts folds open and closed with a chevron, folded each time the guide opens, so it fits a phone without scrolling.
+
+Each round button's tooltip is its line from the guide, without the icon. Desktop browsers show it as the usual tooltip. On touch screens, where Safari shows none, a mouse or trackpad resting on a button gets the same words in a small dark pill beside it, or above ‹ ❚❚ ›, which fades with the buttons.
 
 ## Settings
 

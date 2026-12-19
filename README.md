@@ -33,7 +33,8 @@ The Mac app opens on its own when the Mac is idle. This web version is a page yo
 ### iPhone, iPad and Mac
 - Works in portrait and landscape on iPhone, iPad and Mac. Turning the device adjusts the current photo; text and buttons stay clear of the notch, rounded corners and home bar, and Settings fits small screens.
 - **Full screen on iPhone and iPad:** open the site from your Home Screen (Share ⬆︎ → **Add to Home Screen**, then tap the new icon). It fills the whole screen like an app, and every control fades away with the rest of the interface. On iPhone and iPad the ⤢ button explains this. On iPad it also offers Safari's own full screen, but Safari then keeps its own ✕ on screen, which web pages can't hide. Opened from the Home Screen, the ⤢ button isn't shown, since it's already full screen.
-- **How to:** a short guide on the first visit shows each button with its icon and what it does, plus the keys (on a computer or an iPad) and the gestures (on a touch screen). Each part folds open and closed, and starts folded, so the guide stays small. It comes back any time from the **?** button (top right) or the ? key.
+- **How to:** a short guide on the first visit shows each button with its icon and what it does, plus the keys (on a computer or an iPad) and the gestures (on a touch screen). Each part folds open and closed, and starts folded, so the guide stays small. It comes back any time from the **?** button (top right, above the gear) or the ? key.
+- **Hover tips:** resting the mouse on a button says what it does, in the guide's words: the browser's own tooltip on a computer, and a small label on an iPhone or iPad with a mouse or trackpad (Safari there shows no tooltips). The ? says what the guide is, and the date, time and weather say where to turn them on or off and choose how long they stay (Settings › Screen).
 - Touch screens get bigger buttons.
 
 ### Touch (iPhone and iPad)
@@ -79,7 +80,7 @@ The Mac app opens on its own when the Mac is idle. This web version is a page yo
 - **Move them between devices and the Mac app:** in Settings, **Export ♥ Favorites** downloads *Pale Blue Favorites.json*; **Import ♥ Favorites…** adds the photos from such a file, made by another browser or by the Mac app (Settings › Export ♥ Favorites there). Only photos you don't have yet are added, so importing twice is harmless.
 
 ### Download
-- The ⤓ button (below the ⚙︎ gear) downloads the full-size photo through **Unsplash's own download link**, which credits the photographer. It also **reports the download to Unsplash** through the search Worker (the photo's `download_location`, as Unsplash's guidelines ask), so it counts for the photographer: one Unsplash request per download.
+- The ⤓ button (below ⚙︎ and ⤢) downloads the full-size photo through **Unsplash's own download link**, which credits the photographer. It also **reports the download to Unsplash** through the search Worker (the photo's `download_location`, as Unsplash's guidelines ask), so it counts for the photographer: one Unsplash request per download.
 - It also offers a **credits note** (Markdown): the photo's title, the Unsplash credit, and links to the photo and related images, the photographer, more in the same category, where it was taken, and the Unsplash License.
 
 ### Settings (the ⚙︎ gear)

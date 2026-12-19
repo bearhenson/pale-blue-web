@@ -325,7 +325,6 @@ function updateHeart() {
   const on = !!current && isFavorite(current.photo);
   const b = $("favorite");
   b.setAttribute("aria-pressed", on);
-  b.title = on ? "Remove from Favorites (L)" : "Add to Favorites (L)";
   b.setAttribute("aria-label", on ? "Remove from Favorites" : "Add to Favorites");
 }
 
@@ -808,11 +807,9 @@ function updateHint() {
     : full ? "Esc leaves full screen   ·   ← →   ·   Space pauses   ·   double-click to favorite"
     : canFullscreen ? "F for full screen   ·   ← →   ·   Space pauses   ·   double-click to favorite"
     : "← → previous / next   ·   Space pauses   ·   double-click to favorite";
-  $("fullscreen").title = full ? "Leave full screen (Esc)" : "Full screen (F)";
   // ✕ only when Pale Blue fills the screen: a Home Screen or installed app,
   // or the browser's full screen (where it leaves full screen).
   $("close").hidden = !(homeScreen || full);
-  $("close").title = full ? "Leave full screen (Esc)" : "Close Pale Blue";
 }
 // A page can close its own installed-app window (on a Mac or PC), but iPhone
 // and iPad keep Home Screen apps open: there, say how to close it.
@@ -1520,7 +1517,6 @@ function setPlayButton() {
   const b = $("playpause");
   b.classList.toggle("is-paused", paused);
   b.setAttribute("aria-label", paused ? "Play" : "Pause");
-  b.title = paused ? (touch ? "Play" : "Play (Space)") : (touch ? "Pause" : "Pause (Space)");
 }
 // "Paused" or "Playing" under the button for a moment, as in the Mac app.
 function showBadge(text) {
@@ -1603,9 +1599,43 @@ addEventListener("dblclick", (e) => {
 
 document.body.classList.toggle("touch", touch);
 document.body.classList.toggle("phone", touch && Math.min(screen.width, screen.height) < 700);
-// Each row shows the real button's icon.
+// Each row shows the real button's icon, and the row's words are the button's tooltip.
 for (const g of document.querySelectorAll("#coach .g")) {
-  for (const id of g.dataset.icon.split(" ")) g.append(...[...$(id).querySelectorAll("svg")].map((svg) => svg.cloneNode(true)));
+  const words = g.nextElementSibling.cloneNode(true);
+  words.querySelectorAll(touch ? ".if-mouse" : ".if-touch").forEach((e) => e.remove());
+  for (const id of g.dataset.icon.split(" ")) {
+    g.append(...[...$(id).querySelectorAll("svg")].map((svg) => svg.cloneNode(true)));
+    $(id).title = words.textContent.trim();
+  }
+}
+$("help").title = "How to use Pale Blue: a short guide to what each button and key does (?)";
+// iPadOS and iOS Safari don't show title tooltips, even with a mouse or
+// trackpad, so on touch screens a mouse hovering a button gets our own tip.
+if (touch) {
+  const tip = document.createElement("div");
+  tip.id = "tip";
+  tip.hidden = true;
+  document.body.append(tip);
+  let timer;
+  const hide = () => { clearTimeout(timer); tip.hidden = true; };
+  addEventListener("pointerover", (e) => {
+    const b = e.pointerType === "mouse" && e.target.closest("#chrome .round, #close, #playpause, .edge, #clock, #weather");
+    hide();
+    if (!b || !b.title) return;
+    timer = setTimeout(() => {
+      tip.textContent = b.title;
+      tip.hidden = false;
+      const r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 10;
+      let x = r.left + r.width / 2 - w / 2, y = r.top - gap - h;           // above ‹ ❚❚ ›
+      if (r.top > innerHeight * 0.75) x = r.right - w;                     // above the date, time and weather
+      else if (r.left > innerWidth * 0.7) { x = r.left - gap - w; y = r.top + r.height / 2 - h / 2; }  // left of the column
+      else if (r.right < innerWidth * 0.3) { x = r.right + gap; y = r.top + r.height / 2 - h / 2; } // right of ✕
+      tip.style.left = Math.min(Math.max(x, gap), innerWidth - w - gap) + "px";
+      tip.style.top = Math.min(Math.max(y, gap), innerHeight - h - gap) + "px";
+    }, 500);
+  });
+  addEventListener("pointerout", hide);
+  addEventListener("pointerdown", hide);
 }
 function showCoach(always = false) {
   if (!always && localStorage.getItem(STORE + "-guided")) return;
@@ -1892,7 +1922,7 @@ function renderWeather() {
   const [icon, words] = sky(w.code, w.isDay);
   b.textContent = `${icon} ${n}°${f ? "F" : "C"}${settings.weather === "tempSky" && words ? ` ${words}` : ""}`;
   b.href = forecastLink(place);
-  b.title = `Weather in ${place.name} · click for the full forecast on AccuWeather`;
+  b.title = `Weather in ${place.name}. Click for the full forecast on AccuWeather. ${$("clock").title}`;
 }
 /** The full forecast for the place, on AccuWeather (free, worldwide; the
  *  most-visited weather site after weather.com, with fewer complaints about
