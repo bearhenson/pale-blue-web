@@ -1087,6 +1087,7 @@ function span(...parts) {
 // Settings in five tabs: Photos, Zen & Sound, Screen, Favorites, About.
 const TABS = ["photos", "sound", "screen", "favorites", "about"];
 function showTab(name, focus = false) {
+  if (name !== "about") stopVideo();
   for (const t of TABS) {
     const on = t === name;
     $(`tab-${t}`).setAttribute("aria-selected", on);
@@ -1227,12 +1228,39 @@ function checkNight() {
 }
 setInterval(checkNight, 60000);
 
+// About: Carl Sagan reading Pale Blue Dot. YouTube's player (privacy-enhanced)
+// replaces the poster when it's clicked, so nothing loads from YouTube before.
+// Zen sound rests while it plays; it stops when Settings closes or the tab changes.
+const SAGAN_VIDEO = "https://www.youtube-nocookie.com/embed/GO5FwsblpT8?autoplay=1&rel=0&playsinline=1";
+var videoPlaying = false; // var: read by zenSoundWanted(), which may run before this line
+function playVideo() {
+  const f = document.createElement("iframe");
+  f.src = SAGAN_VIDEO;
+  f.title = "Carl Sagan's Pale Blue Dot (YouTube)";
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  $("video-play").hidden = true;
+  $("sagan-video").append(f);
+  videoPlaying = true;
+  updateZenSound();
+}
+function stopVideo() {
+  if (!videoPlaying) return;
+  $("sagan-video").querySelector("iframe")?.remove();
+  $("video-play").hidden = false;
+  videoPlaying = false;
+  updateZenSound();
+}
+$("video-play").onclick = playVideo;
+
 function openSettings() {
   $("settings").hidden = false;
   activateControls();
   $("done").focus();
 }
 function closeSettings() {
+  stopVideo();
   $("settings").hidden = true;
   $("welcome").hidden = true;
   $("done").textContent = "Done";
@@ -1673,7 +1701,7 @@ function zenSuits(hex) {
 // engine is asked to start right inside that click, tap or key (no waiting
 // first), or Safari and Chrome keep it silent.
 let audio = null, audioCtx = null, audioReady = null, audioStop = null, audioWaiting = false;
-function zenSoundWanted() { return (settings.zen || settings.soundAlways) && settings.zenSound !== "off" && !sleeping; }
+function zenSoundWanted() { return (settings.zen || settings.soundAlways) && settings.zenSound !== "off" && !sleeping && !videoPlaying; }
 /** The sound engine, set up once (null where the browser can't). */
 function ensureAudio() {
   audioReady ??= (async () => {

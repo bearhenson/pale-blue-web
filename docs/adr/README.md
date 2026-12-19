@@ -7,6 +7,7 @@ Short notes on the big choices in Pale Blue · Web: what we decided, why, and wh
 | 0001 | `0001-photo-list-built-by-action.md`: a scheduled GitHub Action builds the photo list, so no key reaches the page | Accepted |
 | 0002 | `0002-search-worker.md`: a Cloudflare Worker answers typed searches | Accepted |
 | 0003 | `0003-keep-old-identifiers.md`: keep the Nature Frames identifiers after the rename | Accepted |
+| 0004 | `0004-sagan-video-youtube-player.md`: play Carl Sagan's Pale Blue Dot video with YouTube's own player | Accepted |
 
 ## Writing a new one
 
