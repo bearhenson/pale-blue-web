@@ -408,6 +408,14 @@ function isNASALink(s) {
 const NASA_MORE = "https://images.nasa.gov/";
 /** Wikipedia's search: straight to the article when the name matches one. */
 function wikipediaURL(term) { return `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(term)}`; }
+// Dates follow the reader's own settings (language and region), wherever they show.
+const longDate = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(undefined, { dateStyle: "long", timeZone: "UTC" });
+for (const t of document.querySelectorAll("time[datetime]")) t.textContent = longDate(t.dateTime);
+// EPIC titles end with the day, written US-style by the builder: show it the reader's way.
+function shownTitle(p) {
+  const day = p.kind === "epic" && /[?&]date=(\d{4}-\d{2}-\d{2})/.exec(p.page || "")?.[1];
+  return day ? p.title.replace(/, [A-Z][a-z]+ \d{1,2}, \d{4}$/, `, ${longDate(day)}`) : p.title;
+}
 function categoryTitle(slug) { return catalogue.categories.find((c) => c.slug === slug)?.title; }
 function isHidden(slug) { return !!catalogue.categories.find((c) => c.slug === slug)?.hidden; }
 /** Where a category's "More … photos" link goes on Unsplash. */
@@ -447,7 +455,7 @@ let timer = null, creditTimer = null, busy = false;
 
 async function preload(item, quick = false) {
   const img = new Image();
-  img.alt = item.photo.title;
+  img.alt = shownTitle(item.photo);
   img.decoding = "async";
   // Going back or forward reuses the exact image already downloaded.
   img.src = item.src || imageURL(item.photo, quick);
@@ -672,7 +680,7 @@ function renderCredit() {
     : slug.startsWith("zen-") ? `Zen · ${categoryTitle(slug)}` : categoryTitle(slug);
   $("kicker").textContent = title || "Unsplash";
   updateHeart();
-  $("title").textContent = photo.title;
+  $("title").textContent = shownTitle(photo);
   const byline = $("byline");
   // NASA: a sentence or two on what the picture shows.
   const about = $("about");
@@ -876,9 +884,9 @@ function creditsNote(p, slug) {
     // Picture of the Day with a named owner belongs to them.
     const owned = p.kind === "apod" && p.name !== "NASA";
     return [
-      `# ${esc(p.title)}`, "",
+      `# ${esc(shownTitle(p))}`, "",
       `Image: ${esc(p.name)} · [${esc(p.via || "NASA")}](${p.profile})`, "",
-      `- **This image at NASA:** [${esc(p.title)}](${p.page})`,
+      `- **This image at NASA:** [${esc(shownTitle(p))}](${p.page})`,
       ...(p.about ? [`- **What it shows:** ${esc(p.about)}`] : []),
       ...(p.wiki ? [`- **Learn more:** [Wikipedia](${wikipediaURL(p.wiki)})`] : []),
       owned ? `- **Rights:** © ${esc(p.name)}. Ask them before using it beyond personal viewing.`
