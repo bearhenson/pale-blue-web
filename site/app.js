@@ -1608,6 +1608,7 @@ for (const g of document.querySelectorAll("#coach .g")) {
     $(id).title = words.textContent.trim();
   }
 }
+$("help").title = "How to use Pale Blue: a short guide to what each button and key does (?)";
 // iPadOS and iOS Safari don't show title tooltips, even with a mouse or
 // trackpad, so on touch screens a mouse hovering a button gets our own tip.
 if (touch) {
@@ -1618,7 +1619,7 @@ if (touch) {
   let timer;
   const hide = () => { clearTimeout(timer); tip.hidden = true; };
   addEventListener("pointerover", (e) => {
-    const b = e.pointerType === "mouse" && e.target.closest("#chrome .round, #close, #playpause, .edge");
+    const b = e.pointerType === "mouse" && e.target.closest("#chrome .round, #close, #playpause, .edge, #clock, #weather");
     hide();
     if (!b || !b.title) return;
     timer = setTimeout(() => {
@@ -1626,7 +1627,8 @@ if (touch) {
       tip.hidden = false;
       const r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 10;
       let x = r.left + r.width / 2 - w / 2, y = r.top - gap - h;           // above ‹ ❚❚ ›
-      if (r.left > innerWidth * 0.7) { x = r.left - gap - w; y = r.top + r.height / 2 - h / 2; }  // left of the column
+      if (r.top > innerHeight * 0.75) x = r.right - w;                     // above the date, time and weather
+      else if (r.left > innerWidth * 0.7) { x = r.left - gap - w; y = r.top + r.height / 2 - h / 2; }  // left of the column
       else if (r.right < innerWidth * 0.3) { x = r.right + gap; y = r.top + r.height / 2 - h / 2; } // right of ✕
       tip.style.left = Math.min(Math.max(x, gap), innerWidth - w - gap) + "px";
       tip.style.top = Math.min(Math.max(y, gap), innerHeight - h - gap) + "px";
@@ -1920,7 +1922,7 @@ function renderWeather() {
   const [icon, words] = sky(w.code, w.isDay);
   b.textContent = `${icon} ${n}°${f ? "F" : "C"}${settings.weather === "tempSky" && words ? ` ${words}` : ""}`;
   b.href = forecastLink(place);
-  b.title = `Weather in ${place.name} · click for the full forecast on AccuWeather`;
+  b.title = `Weather in ${place.name}. Click for the full forecast on AccuWeather. ${$("clock").title}`;
 }
 /** The full forecast for the place, on AccuWeather (free, worldwide; the
  *  most-visited weather site after weather.com, with fewer complaints about

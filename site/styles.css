@@ -424,7 +424,8 @@ body:has(#settings:not([hidden])) #paused-pill, body.sleeping #paused-pill { opa
 body.corner-fade #corner { opacity: 0; transition-duration: 2.4s; }
 body.corner-fade.corner-on #corner, body.corner-fade.controls #corner { opacity: 1; transition-duration: 0.6s; }
 body.corner-fade:not(.corner-on):not(.controls) #weather { pointer-events: none; }
-#corner #clock { position: static; }
+#corner #clock { position: static; pointer-events: auto; } /* for its hover tip */
+body.corner-fade:not(.corner-on):not(.controls) #clock { pointer-events: none; }
 #weather {
   pointer-events: auto; cursor: pointer; background: none; border: 0; padding: 2px 0; text-decoration: none; -webkit-tap-highlight-color: transparent;
   font-size: 17px; font-weight: 500; opacity: 0.9; text-shadow: inherit; font-variant-numeric: tabular-nums;
