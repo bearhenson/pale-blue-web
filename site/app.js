@@ -274,9 +274,11 @@ async function importFavorites(file) {
   }
   const str = (v) => (typeof v === "string" ? v : null);
   const have = new Set(favorites.map((p) => p.id));
+  const safeID = /^[\w.-]{1,100}$/; // Unsplash and NASA ids: letters, digits, - _ .
   const added = [];
   for (const p of list) {
     const raw = str(p?.raw), page = str(p?.page), profile = str(p?.profile), id = str(p?.id);
+    if (!safeID.test(id ?? "")) continue;
     if (p?.source === "nasa") {
       // NASA's own images: only NASA's servers.
       const ok = [raw, page, profile].every(isNASALink) && id?.startsWith("nasa-") && !have.has(id);
@@ -886,7 +888,8 @@ function download() {
 function fileBase(p) {
   const slug = (s, n) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, n).replace(/-$/, "");
-  return `${slug(p.title, 50) || "photo"}-by-${slug(p.name, 30) || "unknown"}-${p.id}`;
+  // The id goes into the Save message's HTML, so keep only safe characters.
+  return `${slug(p.title, 50) || "photo"}-by-${slug(p.name, 30) || "unknown"}-${String(p.id).replace(/[^\w.-]/g, "")}`;
 }
 
 function creditsNote(p, slug) {

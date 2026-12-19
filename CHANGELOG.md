@@ -16,6 +16,9 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 
 ### Fixed
 - The controls now fade away a few seconds after you stop using the mouse or tapping, even while paused.
+- Downloads (⤓) stop being reported to Unsplash while its hourly allowance is nearly used, like typed searches, so nobody can use up the requests the photo list and the Mac app need.
+- If the 3-hourly photo refresh can't read the live photo list, it now skips that run instead of publishing a much shorter list.
+- Importing a Favorites file skips photos with malformed IDs, and the Save message shows the file name safely, so a crafted file can't run code in the page.
 
 ## 2026-12-18
 
