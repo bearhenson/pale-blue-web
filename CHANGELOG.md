@@ -23,6 +23,7 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 - Credits in Settings use two columns on wide screens such as an iPad in landscape, so they fit without scrolling.
 
 ### Fixed
+- iPhone and iPad keep the screen awake: Safari only allows it after a tap, so Pale Blue now asks again on your first tap (and after coming back to it), instead of letting the screen go dark after the Auto-Lock time.
 - The ▶ on the Play button sits in the middle of its circle, as in the Mac app (it sat too far right).
 - A photo hidden with 👎 no longer comes back when you go back through the history.
 - Wide photos pan across an iPhone in portrait again, as they do on an iPad.

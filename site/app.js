@@ -951,6 +951,12 @@ async function keepAwake() {
   }
 }
 function releaseAwake() { clearTimeout(awakeTimer); wakeLock?.release(); wakeLock = null; }
+// Safari (iPhone and iPad) only grants the wake lock inside a tap, click or
+// key, so a start without one (and a return from the Home Screen) is retried
+// on the next one. Without this the screen sleeps after iOS's Auto-Lock time.
+for (const type of ["click", "touchend", "keydown"]) {
+  addEventListener(type, () => { if (!wakeLock && Date.now() < awakeUntil) keepAwake(); }, true);
+}
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && Date.now() < awakeUntil) keepAwake();
 });
