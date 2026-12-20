@@ -16,7 +16,7 @@ How the website looks and behaves on screen, as of 18 December 2026. The logo, c
 | --- | --- |
 | Top left | ✕ when Pale Blue fills the screen (shows and fades with the controls), then the "❚❚ Paused · tap ▶ to play" pill (or "Space to play"), while paused |
 | Top right | The hint pill and ? How to; below ?, in one column: ⚙︎ Settings, ⤢ full screen, ⤓ download, ♥ Favorites, 👎 Not for me (as on the Mac; it fits even an iPhone mini on its side) |
-| Middle | ‹ previous, ❚❚ Pause / ▶ Play, › next, side by side. While playing, a thin white ring around Pause fills up until the next photo. "❚❚ Paused" or "▶ Playing" pops up just above it for a moment |
+| Middle | ‹ previous, ❚❚ Pause / ▶ Play, › next, side by side. While playing, a thin white ring around Pause fills up until the next photo. "❚❚ Paused" or "▶ Playing" pops up just above it for a moment. All three sit on top of everything else on the photo (the credit, its links, the map) |
 | Bottom left | The credit: category, title (serif), byline, place, the small map and local time, the link pills |
 | Bottom right | Weather above the clock (both optional). They stay on, or fade away a chosen number of seconds after each new photo and come back with the controls. In portrait the credit sits just above them |
 
@@ -59,7 +59,7 @@ On short screens (phones in landscape) the heading shrinks and the welcome line 
 
 - Drift toward a random point (wide photos pan across tall screens, moved with a transform: the photo is laid out at full width and slides across).
 - Transitions with Web Animations: Cross-fade, Fade to Black, Slide, Push or Zoom; Zen mode always uses a 4-second cross-fade.
-- Controls fade in and out over 0.4 s (0.25 s after a click on the photo); the credit over 1.2 s.
+- Controls fade in and out over 0.4 s; the credit over 1.2 s. A click or tap on the photo fades ‹ ❚❚ › in 0.15 s and leaves the rest up for 2.5 s before they fade.
 
 ## Type and colour
 

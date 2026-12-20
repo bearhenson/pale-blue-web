@@ -772,7 +772,7 @@ function activateControls() {
   // Any use of the page restarts the "keep the screen awake" time.
   if (Date.now() - lastAwake > 30_000) { lastAwake = Date.now(); keepAwake(); }
   document.body.classList.add("controls");
-  document.body.classList.remove("idle");
+  document.body.classList.remove("idle", "nav-off");
   clearTimeout(controlsTimer);
   controlsTimer = setTimeout(hideControls, CONTROLS_SECONDS * 1000);
 }
@@ -1333,14 +1333,14 @@ function closeSettings() {
 let lastTouch = 0;
 const fromTouch = () => Date.now() - lastTouch < 800;
 
-// After a click hides the controls, a small nudge of the mouse doesn't bring
-// them straight back; a real move (or another click) does.
-let quiet = null; // { until, x, y }
-addEventListener("mousemove", (e) => {
+// After a click on the photo (photoTap), moving the mouse keeps the credit and
+// buttons up, so it can reach them, but doesn't bring ‹ ❚❚ › back over them.
+addEventListener("mousemove", () => {
   if (fromTouch()) return;
-  if (quiet) {
-    if (Date.now() < quiet.until && Math.hypot(e.clientX - quiet.x, e.clientY - quiet.y) < 30) return;
-    quiet = null;
+  if (document.body.classList.contains("nav-off") && document.body.classList.contains("controls")) {
+    clearTimeout(controlsTimer);
+    controlsTimer = setTimeout(hideControls, LINGER_SECONDS * 1000);
+    return;
   }
   activateControls();
 });
@@ -1365,27 +1365,28 @@ addEventListener("keydown", (e) => {
   else if (e.key === "?") showCoach(true);
   else if (e.key !== "Escape") activateControls();
 });
-// A click on the photo hides the controls (a little faster than on their
-// own), or shows them when hidden. It waits a moment, in case it's the first
+// A tap or click on the photo (not on a button or link), with the controls up:
+// ‹ ❚❚ › go at once, so nothing under them gets hit by mistake; the credit,
+// its links and the other buttons stay a moment longer, then fade. Another
+// tap brings everything back. The click waits a moment, in case it's the first
 // half of a double-click (which adds to Favorites).
+const LINGER_SECONDS = 2.5;
+function photoTap() {
+  if (!$("dislike-menu").hidden) { toggleDislikeMenu(false); return; }
+  const b = document.body.classList;
+  if (!b.contains("controls") || b.contains("nav-off") || sleeping) { activateControls(); return; }
+  b.add("nav-off");
+  clearTimeout(creditTimer);
+  b.remove("credit-on", "hint"); // so the credit fades with the rest
+  clearTimeout(controlsTimer);
+  controlsTimer = setTimeout(hideControls, LINGER_SECONDS * 1000);
+}
 let clickTimer = null;
 stage.addEventListener("click", (e) => {
   if (fromTouch()) return;
   clearTimeout(clickTimer);
   if (e.detail > 1) return;
-  clickTimer = setTimeout(() => {
-    if (!$("dislike-menu").hidden) { toggleDislikeMenu(false); return; }
-    if (document.body.classList.contains("controls") && !sleeping) {
-      document.body.classList.add("quick-fade");
-      hideControls(true);
-      clearTimeout(creditTimer);
-      document.body.classList.remove("credit-on", "hint");
-      setTimeout(() => document.body.classList.remove("quick-fade"), 600);
-      quiet = { until: Date.now() + 1200, x: e.clientX, y: e.clientY };
-    } else {
-      activateControls();
-    }
-  }, 260);
+  clickTimer = setTimeout(photoTap, 260);
 });
 
 // --- Touch: swipe, tap, double-tap, press and hold --------------------------
@@ -1496,8 +1497,7 @@ addEventListener("touchend", (e) => {
   clearTimeout(tapTimer);
   tapTimer = setTimeout(() => {
     lastTap = null;
-    if (!document.body.classList.contains("controls")) activateControls();
-    else hideControls(true);
+    photoTap();
   }, DOUBLE_TAP_MS);
 });
 addEventListener("touchcancel", () => {

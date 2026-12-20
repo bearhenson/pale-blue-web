@@ -2,6 +2,11 @@
 
 Changes visitors can see, newest first. The site goes live from `main` with no version numbers, so entries are grouped by the day they shipped, in the [Keep a Changelog](https://keepachangelog.com) style. When you ship a change visitors will notice, add a line under today's date (start the section if it isn't there).
 
+## 2026-12-20
+
+### Changed
+- ‹ ❚❚ › (previous, pause/play, next) now sit on top of the photo's credit, links and map, so a tap on them never hits what's underneath. Tapping or clicking the photo hides those three at once; the credit, links and other buttons stay a couple of seconds, so you can still use them, then fade.
+
 ## 2026-12-19
 
 ### Added

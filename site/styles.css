@@ -461,9 +461,11 @@ body.controls .edge:disabled { opacity: 0.3; cursor: default; }
 .edge:hover:not(:disabled) { background: rgba(255,255,255,0.22); }
 body:has(#settings:not([hidden])) .edge, body:has(#coach:not([hidden])) .edge { opacity: 0; pointer-events: none; }
 
-/* A click on the photo fades the controls a little faster than usual. */
-body.quick-fade #chrome, body.quick-fade #links, body.quick-fade #playpause, body.quick-fade .edge { transition-duration: 0.25s; }
-body.quick-fade #credit, body.quick-fade #shade { transition-duration: 0.45s; }
+/* ‹ ❚❚ › sit above everything else on the photo (the credit, its links, the
+   map), so a tap on them never reaches what's underneath. A tap on the photo
+   (nav-off, app.js photoTap) fades them at once; the rest stays a moment. */
+#playpause, .edge { z-index: 10; }
+body.nav-off.controls #playpause, body.nav-off.controls .edge { opacity: 0; pointer-events: none; transition-duration: 0.15s; }
 
 /* --- Not for me (👎) -------------------------------------------------------- */
 #dislike-menu { display: flex; gap: 8px; }

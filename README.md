@@ -26,7 +26,7 @@ The Mac app opens on its own when the Mac is idle. This web version is a page yo
 - **Full screen** with the ⤢ button or the **F** key. **Esc** leaves full screen.
 - **✕ to close**, top left as in the Mac app, whenever Pale Blue fills the screen. It always pauses the slideshow and stops the sound first, so nothing plays or loads in the background (▶ brings both back). Then, in full screen it leaves full screen; opened as an installed app on a Mac or PC it closes the window; on iPhone and iPad, where a Home Screen app can't close itself, it says to swipe up from the bottom of the screen.
 - Moving the mouse (or tapping) shows the controls and link buttons for a few seconds: **More by** the photographer, **This photo & related images**, and **More … photos** in the same category. Links open in a new tab, so the slideshow keeps playing.
-- **Click the photo** to hide the controls straight away: the credit, links and buttons fade a little faster than on their own. A small nudge of the mouse right after doesn't bring them back; a real move or another click does.
+- **Click the photo** to hide the controls: ‹ ❚❚ › go straight away, so you can reach the credit and links underneath; the rest stays for a couple of seconds, then fades. Moving the mouse keeps them up without bringing ‹ ❚❚ › back; another click brings everything back.
 - **‹ and ›** sit either side of the Pause button in the middle of the screen, and show with the other controls: previous and next photo. ‹ is dimmed when there's no earlier photo to go back to.
 - **Keeps the screen awake while the slideshow plays** (the default), so an iPhone or iPad doesn't go dark in the middle of the photos and music. Paused, asleep overnight or in the background, the screen sleeps as usual. Or choose a time instead: 5 minutes to 4 hours after your last mouse move or tap. Uses the browser's Screen Wake Lock (iPhone and iPad: iOS 18.4 or later from the Home Screen, 16.4 or later in Safari). Safari only allows it after a tap, so on iPhone and iPad it starts with your first tap after opening Pale Blue or coming back to it.
 
@@ -39,7 +39,7 @@ The Mac app opens on its own when the Mac is idle. This web version is a page yo
 
 ### Touch (iPhone and iPad)
 - **Swipe left**: next photo. **Swipe right**: previous photo. The photo follows your finger, and the next or previous one slides in beside it, as in the Photos app. Let go partway to stay on the current photo; a quick flick is enough.
-- **Tap**: show or hide the options: a **Pause** button in the middle with ‹ › beside it, the credit and links, Settings, download, ♥ and 👎.
+- **Tap**: show or hide the options: a **Pause** button in the middle with ‹ › beside it, the credit and links, Settings, download, ♥ and 👎. ‹ ❚❚ › always sit on top, so a tap on them never reaches the credit or links underneath. Tapping the photo hides ‹ ❚❚ › at once; the rest stays for a couple of seconds, so you can still tap them, then fades. Another tap brings everything back.
 - **Double-tap**: add the photo to **Favorites** (a heart pops where you tapped).
 - **Press and hold**: open Settings.
 - **Swipe up** on the photo: pause and stop the sound, like ✕. Swiping up from the bottom edge to leave for the Home Screen or another app does the same, so Pale Blue rests in the background.
