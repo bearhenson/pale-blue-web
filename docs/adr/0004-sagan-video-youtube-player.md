@@ -6,7 +6,7 @@ Date: 2026-12-19 · Status: Accepted
 Scott wanted the About tab to let people hear Carl Sagan read the Pale Blue Dot passage without leaving Pale Blue. The official video ("Carl Sagan's Pale Blue Dot OFFICIAL") is on the Carl Sagan estate's YouTube channel, `carlsagandotcom`, and its owner allows it to play on other sites (YouTube's oEmbed answers for it). The estate owns the copyright and YouTube's terms don't allow downloading videos, so we can't host the file ourselves.
 
 ## Decision
-The About tab shows a poster drawn like the logo (a pale blue dot in a sunbeam). A click replaces it with YouTube's privacy-enhanced player (`youtube-nocookie.com/embed/GO5FwsblpT8`, with `rel=0`) playing the video in place; nothing loads from YouTube before the click. Zen sound rests while it plays, and the player is removed when Settings closes or another tab is chosen. A "Watch on YouTube" link stays underneath. The Mac app does the same (its own decision record).
+The About tab shows a poster drawn like the logo (a pale blue dot in a sunbeam). A click replaces it with YouTube's privacy-enhanced player (`youtube-nocookie.com/embed/GO5FwsblpT8`, with `rel=0`) playing the video in place; nothing loads from YouTube before the click. Zen sound rests while it plays, and the player is removed when How to use Pale Blue closes or another tab is chosen. A "Watch on YouTube" link stays underneath. The Mac app does the same (its own decision record).
 
 ## Consequences
 - Visitors hear Sagan without leaving the page, free and with no key.

@@ -4,9 +4,9 @@
 :root {
   --serif: "New York", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --glass: rgba(0, 0, 0, 0.38);
+  --glass: rgba(0, 0, 0, 0.62);
   --line: rgba(255, 255, 255, 0.18);
-  --blue: #3b82f6;
+  --blue: #285ead;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -31,7 +31,7 @@ svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1
 /* --- Credit (bottom left) ---------------------------------------------- */
 #shade {
   position: fixed; inset: auto 0 0 0; height: 55vh; pointer-events: none;
-  background: linear-gradient(to top, rgba(0,0,0,0.62), rgba(0,0,0,0.28) 45%, transparent);
+  background: linear-gradient(to top, rgba(0,0,0,0.78), rgba(0,0,0,0.56) 55%, transparent);
   opacity: 0; transition: opacity 1.2s var(--ease);
 }
 #credit {
@@ -101,21 +101,26 @@ body.hint:not(.controls) #chrome .round, body.hint:not(.controls) #note { visibi
 }
 
 /* --- Settings ---------------------------------------------------------- */
-#settings { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,0.25); padding: 16px; }
-#settings[hidden] { display: none; }
+dialog {
+  --gutter: 16px;
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; border: 0; background: transparent; color: inherit; overflow: hidden;
+  padding: max(var(--gutter), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+           max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+}
+dialog[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+:focus-visible { outline: 2px solid #a9d4f5; outline-offset: 2px; }
+.panel-body a:focus-visible { outline-offset: 1px; }
 .panel {
-  width: min(740px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  width: min(740px, 100%); max-height: 100%;
   padding: 30px 34px 26px; border-radius: 22px;
-  background: rgba(40, 46, 56, 0.62); border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(28, 35, 46, 0.92); border: 1px solid rgba(255,255,255,0.16);
   -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5);
   box-shadow: 0 30px 80px rgba(0,0,0,0.45);
 }
 .panel h2 { font: 400 30px var(--serif); margin: 0 0 6px; }
 .panel h2 .logo { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 0.15em; }
-.panel h2 .web {
-  font: 600 11px var(--sans); letter-spacing: 0.15em; text-transform: uppercase; vertical-align: middle;
-  padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,0.16); margin-left: 6px;
-}
 .panel .welcome { margin: 6px 0 0; opacity: 0.85; font-size: 14px; }
 .panel h3 { font-size: 14px; font-weight: 600; margin: 22px 0 10px; }
 .panel h3 small { font-weight: 400; opacity: 0.6; margin-left: 8px; font-size: 12.5px; }
@@ -146,7 +151,7 @@ select option { color: #000; }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; }
 .about { font-size: 12.5px; opacity: 0.65; }
 #done {
-  background: var(--blue); border: 0; border-radius: 999px; padding: 8px 22px; font-size: 15px; cursor: pointer;
+  background: var(--blue); border: 0; border-radius: 999px; padding: 8px 22px; min-height: 44px; font-size: 0.9375rem; cursor: pointer;
 }
 
 @media (max-width: 640px) {
@@ -194,12 +199,13 @@ body {
   top: max(28px, calc(env(safe-area-inset-top) + 12px));
   right: max(32px, calc(env(safe-area-inset-right) + 16px));
 }
-#settings {
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-           max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-}
-.panel { max-height: calc(100dvh - 32px); -webkit-overflow-scrolling: touch; }
 #status { width: calc(100% - 48px); }
+#status-message { margin: 0; }
+#retry {
+  margin-top: 12px; min-height: 44px; padding: 8px 20px; border-radius: 999px;
+  border: 0; background: var(--blue); cursor: pointer;
+}
+body:has(#retry:not([hidden])) :is(#playpause, .edge) { visibility: hidden; }
 #fullscreen[hidden] { display: none; }
 
 /* Touch screens: bigger targets. */
@@ -252,26 +258,18 @@ body {
 }
 
 /* --- Stopped screen and the gesture guide -------------------------------- */
-#coach {
-  position: fixed; inset: 0; display: grid; place-items: center; padding: 24px;
-  background: rgba(0, 0, 0, 0.4);
-  animation: nf-fade 0.35s var(--ease);
+#coach .panel-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px;
+  align-items: center;
 }
-#coach[hidden] { display: none; }
-@keyframes nf-fade { from { opacity: 0; } }
-#coach .card {
-  width: min(680px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain;
-  padding: 24px 28px 20px; border-radius: 22px; text-align: left;
-  background: rgba(40, 46, 56, 0.66); border: 1px solid rgba(255,255,255,0.16);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5);
-  box-shadow: 0 30px 80px rgba(0,0,0,0.45);
-}
-#coach h2 { font: 400 26px var(--serif); margin: 0 0 6px; }
-#coach h3 { font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
-#coach p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; opacity: 0.9; }
+#coach h2 { margin: 0; }
+#coach .tabs { grid-column: 1 / -1; margin: 0; }
+#coach .tabs button { flex: 1 1 auto; overflow-wrap: normal; }
+#coach .panel-body { padding-top: 10px; }
+.guide-intro, .guide-note { margin: 6px 0 12px; font-size: 0.9375rem; line-height: 1.45; }
 #coach-ok {
-  display: flex; align-items: center; justify-content: center; width: 100%; border: 0; cursor: pointer; margin-top: 14px;
-  background: var(--blue); border-radius: 999px; padding: 11px 24px; font-size: 16px; min-height: 44px;
+  border: 0; cursor: pointer; background: var(--blue); border-radius: 999px;
+  padding: 6px 16px; min-height: 44px;
 }
 /* The buttons, each with its own icon (copied from the real button). */
 #coach ul { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px 22px; }
@@ -293,7 +291,7 @@ body {
 .guide-fold { border-top: 1px solid var(--line); }
 .guide-fold summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
-  padding: 12px 0; font-size: 15px; font-weight: 600; min-height: 24px;
+  padding: 8px 0; font-size: 0.9375rem; font-weight: 600; min-height: 44px;
 }
 .guide-fold summary::-webkit-details-marker { display: none; }
 .guide-fold summary small { font-weight: 400; opacity: 0.6; font-size: 12.5px; }
@@ -307,44 +305,21 @@ body.touch #coach .if-mouse, body:not(.touch) #coach .if-touch, body.phone #coac
   #coach ul { grid-template-columns: 1fr 1fr; }
   body.touch:not(.phone) .guide-ways { grid-template-columns: 1fr 1fr; }
 }
-@media (max-height: 520px) {
-  #coach { padding: 12px; }
-  #coach .card { max-height: calc(100dvh - 24px); padding: 16px 22px 14px; }
-}
 /* The photo handles its own swipes, taps and holds: no page panning, zoom or
    text-selection callout from Safari while dragging. */
 #stage, #shade { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
-/* --- Full screen on iPhone and iPad: the Home Screen card ----------------- */
-#fsinfo {
-  position: fixed; inset: 0; display: grid; place-items: center; padding: 24px;
-  background: rgba(0, 0, 0, 0.4); animation: nf-fade 0.35s var(--ease); z-index: 20;
-  touch-action: manipulation;
+/* Full-screen help shares the guide’s scrollable body. */
+.full-screen-pane { max-width: 42rem; margin-inline: auto; line-height: 1.5; }
+.full-screen-pane p, .full-screen-pane ol { margin: 0 0 12px; }
+.full-screen-pane ol { padding-inline-start: 1.4em; }
+#coach .full-screen-pane li { display: list-item; font-size: inherit; line-height: inherit; margin-bottom: 8px; }
+#full-screen-action {
+  min-height: 44px; margin-bottom: 8px; padding: 8px 18px; border: 0; border-radius: 999px;
+  background: var(--blue); cursor: pointer;
 }
-#fsinfo[hidden] { display: none; }
-#fsinfo .card {
-  width: min(440px, 100%); padding: 26px 28px 22px; border-radius: 22px;
-  background: rgba(40, 46, 56, 0.66); border: 1px solid rgba(255,255,255,0.16);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5);
-  box-shadow: 0 30px 80px rgba(0,0,0,0.45);
-}
-#fsinfo h2 { font: 400 26px var(--serif); margin: 0 0 8px; text-align: center; }
-#fsinfo p { margin: 0 0 10px; font-size: 15px; line-height: 1.45; opacity: 0.88; }
-#fsinfo ol { margin: 4px 0 14px; padding-left: 22px; font-size: 15px; line-height: 1.6; }
-#fsinfo li svg { width: 1.05em; height: 1.05em; vertical-align: -0.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#fsinfo .tip { font-size: 12.5px; opacity: 0.6; }
-#fsinfo .buttons { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-#fsinfo button {
-  border: 0; cursor: pointer; background: var(--blue); border-radius: 999px;
-  padding: 11px 24px; font-size: 16px; min-height: 44px; color: inherit;
-}
-#fsinfo button.quiet { background: rgba(255,255,255,0.14); }
-#fsinfo button[hidden] { display: none; }
-@media (max-height: 520px) {
-  #fsinfo .card { padding: 16px 22px 14px; max-height: calc(100dvh - 24px); overflow: auto; }
-  #fsinfo h2 { font-size: 21px; margin-bottom: 4px; }
-  #fsinfo ol { margin-bottom: 6px; }
-}
+#full-screen-error:empty { margin: 0; }
+#full-screen-error:not(:empty) { margin-top: 8px; }
 
 /* --- Pause / Play: centre of the screen, shown with the other options ------- */
 #playpause {
@@ -357,8 +332,7 @@ body.touch #coach .if-mouse, body:not(.touch) #coach .if-touch, body.phone #coac
   transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), background 0.2s;
 }
 body.controls #playpause { opacity: 1; transform: none; pointer-events: auto; }
-body:has(#settings:not([hidden])) #playpause, body:has(#coach:not([hidden])) #playpause,
-body:has(#fsinfo:not([hidden])) #playpause { opacity: 0; pointer-events: none; }
+body:has(dialog[open]) #playpause { opacity: 0; pointer-events: none; }
 #playpause:hover { background: rgba(40, 46, 56, 0.5); }
 #playpause:active { transform: scale(0.94); }
 #playpause svg { width: 30px; height: 30px; fill: currentColor; stroke: none; }
@@ -398,9 +372,9 @@ body.paused #paused-pill { opacity: 0.95; }
 }
 #close[hidden] { display: none; }
 body.controls #close { opacity: 1; pointer-events: auto; }
-body:has(#settings:not([hidden])) #close, body.sleeping #close { opacity: 0; pointer-events: none; }
+body:has(#settings[open]) #close, body.sleeping #close { opacity: 0; pointer-events: none; }
 body:has(#close:not([hidden])) #paused-pill { left: calc(max(32px, calc(env(safe-area-inset-left) + 16px)) + 56px); }
-body:has(#settings:not([hidden])) #paused-pill, body.sleeping #paused-pill { opacity: 0; }
+body:has(#settings[open]) #paused-pill, body.sleeping #paused-pill { opacity: 0; }
 #playpause.is-paused .i-play { display: block; }
 #playpause.is-paused .i-pause { display: none; }
 
@@ -459,7 +433,7 @@ body.corner-fade:not(.corner-on):not(.controls) #clock { pointer-events: none; }
 body.controls .edge { opacity: 0.9; pointer-events: auto; }
 body.controls .edge:disabled { opacity: 0.3; cursor: default; }
 .edge:hover:not(:disabled) { background: rgba(255,255,255,0.22); }
-body:has(#settings:not([hidden])) .edge, body:has(#coach:not([hidden])) .edge { opacity: 0; pointer-events: none; }
+body:has(#settings[open]) .edge, body:has(#coach[open]) .edge { opacity: 0; pointer-events: none; }
 
 /* ‹ ❚❚ › sit above everything else on the photo (the credit, its links, the
    map), so a tap on them never reaches what's underneath. A tap on the photo
@@ -602,10 +576,14 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
    doesn't make it jump. */
 .panel {
   display: flex; flex-direction: column; overflow: hidden;
-  height: min(700px, calc(100dvh - 32px));
+  height: min(700px, 100%);
+}
+.guide-panel {
+  height: min(620px, 100%);
 }
 .panel-head { flex: 0 0 auto; }
 .panel-body {
+  min-width: 0; overflow-wrap: anywhere;
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch; margin: 0 -10px; padding: 0 10px 8px;
 }
@@ -616,8 +594,8 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
   background: rgba(255,255,255,0.08);
 }
 .tabs button {
-  flex: 1 1 0; min-width: 0; border: 0; background: none; cursor: pointer; white-space: nowrap;
-  padding: 7px 8px; border-radius: 8px; font-size: 14px; font-weight: 500; opacity: 0.8;
+  flex: 1 1 0; min-width: 0; border: 0; background: none; cursor: pointer; overflow-wrap: anywhere;
+  padding: 6px 4px; border-radius: 8px; min-height: 44px; font-size: 0.875rem; font-weight: 500; opacity: 0.88;
 }
 .tabs button:hover { opacity: 1; }
 .tabs button[aria-selected="true"] { background: rgba(255,255,255,0.2); opacity: 1; }
@@ -626,7 +604,7 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
 .pane .about + .about { margin-top: 8px; }
 /* About: why Pale Blue exists and where the name comes from. Easy reading:
    short lines, the serif of the heading for the tagline and Sagan's words. */
-.about-pane { max-width: 36em; font-size: 14px; line-height: 1.55; }
+.about-pane { max-width: 42rem; margin-inline: auto; font-size: 1rem; line-height: 1.55; }
 .about-pane p { margin: 0 0 12px; }
 .about-pane .tagline { font: italic 400 20px/1.3 var(--serif); margin: 18px 0 10px; color: #A9D4F5; }
 .about-pane blockquote {
@@ -640,7 +618,7 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
 /* About: Carl Sagan's Pale Blue Dot video. A poster drawn like the logo (a pale
    blue dot in a sunbeam on deep space) until it's clicked, then YouTube's player
    in the same 16:9 box. */
-.video { position: relative; aspect-ratio: 16 / 9; margin: 2px 0 6px; border-radius: 14px; overflow: hidden; background: #0E1A2B; }
+.video { position: relative; min-height: 145px; aspect-ratio: 16 / 9; margin: 2px 0 6px; border-radius: 14px; overflow: hidden; background: #0E1A2B; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video-card {
   position: absolute; inset: 0; width: 100%; border: 1px solid var(--line); border-radius: 14px; cursor: pointer;
@@ -656,30 +634,29 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform 0.2s var(--ease), background 0.2s;
 }
 .video-button svg { width: 24px; height: 24px; fill: #fff; margin-left: 3px; }
+.video-card:focus-visible { outline-offset: -4px; }
 .video-card:hover .video-button, .video-card:focus-visible .video-button { transform: scale(1.08); background: rgba(255,255,255,0.18); }
 .video-text { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; }
 .video-text b { font: italic 400 18px/1.25 var(--serif); }
 .video-text small { font-size: 12px; opacity: 0.7; }
-.about-pane .video-link { margin: 0 0 14px; font-size: 12.5px; display: flex; gap: 14px; }
-.about-pane .video-link .link-button { color: #A9D4F5; font-size: 12.5px; padding: 0; }
+.about-pane .video-link { margin: 0 0 14px; font-size: 0.875rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.about-pane .video-link .link-button { color: #a9d4f5; font: inherit; margin: 0; padding: 0; }
+.about-pane .video-link [hidden] { display: none; }
 /* Wide screens: the story of the name and the video side by side, so the
    video fits in view; phones keep one column. */
 @media (min-width: 700px) {
-  .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
-  .name-row .video { margin-top: 18px; }
+  .name-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .name-row .video { margin-top: 0; }
   .name-row .video-text b { font-size: 15px; }
   .name-row .video-button { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
   .name-row .video-button svg { width: 20px; height: 20px; }
 }
-/* Credits on wide screens (an iPad in landscape, a computer): two columns
-   across the whole panel, rather than one narrow column that scrolls. */
+/* Keep each source heading with its text on wide screens. */
 @media (min-width: 900px) {
-  .credits-pane { max-width: none; columns: 2; column-gap: 32px; }
-  .credits-pane .tagline, .credits-pane > p:nth-of-type(2) { column-span: all; }
-  .credits-pane { font-size: 13.5px; line-height: 1.45; }
-  .credits-pane .tagline { margin: 14px 0 6px; }
-  .credits-pane h3 { break-after: avoid; margin: 0 0 4px; }
-  .credits-pane p { break-inside: avoid; margin-bottom: 14px; }
+  .credits-sections {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px;
+  }
+  .credits-sections h3:first-child { margin-top: 0; }
 }
 /* Full screen: the player fills the screen (Esc comes back). */
 .video:fullscreen { border-radius: 0; }
@@ -701,10 +678,8 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
 /* Phones: a setting's name and its menu share one line, and the button bars
    become one-line menus. */
 @media (max-width: 640px) {
-  .panel { height: calc(100dvh - 32px); }
   .tabs { margin-top: 12px; }
-  .tabs button { flex: 1 1 auto; font-size: 13px; padding: 8px 3px; }  /* widths follow the words, so six fit */
-  .tabs .wide { display: none; }  /* "Zen" alone, so the six tabs fit */
+  .tabs .wide { display: none; }
   .panel h3 small { display: block; margin: 2px 0 0; }
   .setting.inline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
   .setting.inline h3 { margin: 0; flex: 1 1 auto; min-width: 0; }
@@ -713,15 +688,15 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
   .footer { flex-direction: row; justify-content: stretch; margin-top: 12px; }
   .footer #done { flex: 1; }
 }
-/* The narrowest phones (320 px): smaller tab names, so all six still fit. */
-@media (max-width: 360px) {
-  .tabs button { font-size: 11.5px; padding: 7px 1px; }
-}
 /* Short screens (phones in landscape): the heading is smaller. */
 @media (max-height: 520px) {
-  .panel { height: calc(100dvh - 24px); }
-  .tabs { margin-top: 8px; }
-  .panel .welcome { display: none; }
+  dialog { --gutter: 8px; }
+  .panel { padding: 10px clamp(12px, 3vw, 24px); }
+  .panel h2 { margin: 0; }
+  .tabs { margin-top: 4px; }
+  .footer { margin-top: 6px; }
+  .panel .welcome { margin: 2px 0; font-size: 0.8125rem; }
+  .name-video .video-text { top: 10px; bottom: auto; }
 }
 
 /* Hover tip for a mouse on an iPhone or iPad (app.js), where Safari shows no title tooltips. */
@@ -731,3 +706,79 @@ body.controls #sleep { opacity: 1; pointer-events: auto; }
 }
 #tip[hidden] { display: none; }
 body:not(.controls) #tip { display: none; } /* fades with the buttons */
+
+/* Short views need a horizontal toolbar to keep all photo actions on screen. */
+@media (max-height: 520px) {
+  #chrome {
+    top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 8px);
+    max-width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px);
+    flex-wrap: wrap; justify-content: flex-end;
+  }
+  body:has(#close:not([hidden])) #chrome { max-width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 64px); }
+  #chrome { flex-direction: row; align-items: center; gap: 6px; z-index: 12; }
+  #hint { display: none; }
+  #note, #dislike-menu { position: absolute; top: calc(100% + 6px); right: 0; max-width: min(100%, 50vw); }
+  #note { pointer-events: none; }
+  #note.on { pointer-events: auto; }
+  #dislike-menu { flex-direction: column; align-items: flex-end; }
+  #dislike-menu button { white-space: normal; }
+}
+/* In landscape the credit stays beside the transport. In portrait it sits below. */
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 520px) {
+  #credit { max-width: 46vw; max-height: calc(100% - 84px); overflow: auto; overscroll-behavior: contain; }
+  #links { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); }
+  #links .pill-link { white-space: normal; text-align: center; justify-content: center; }
+  #playpause, .edge, #badge { left: 75%; }
+  #corner { max-width: 44vw; }
+}
+@media (orientation: portrait) and (max-width: 640px) {
+  #playpause, .edge { top: 35%; }
+  #badge { bottom: calc(65% + 52px); }
+  #credit { max-height: 52dvh; overflow: auto; overscroll-behavior: contain; }
+  #links .pill-link { white-space: normal; }
+  #coach h2 { font-size: clamp(1.125rem, 6vw, 1.625rem); }
+}
+@media (orientation: landscape) and (max-width: 539px) {
+  #credit { left: calc(env(safe-area-inset-left) + 12px); max-width: 52vw; max-height: 48dvh; overflow: auto; }
+  #playpause, .edge, #badge { left: min(69%, calc(100% - 110px)); }
+}
+body:has(dialog[open]) :is(#chrome, #credit, #corner, #paused-pill, #status, #badge) { visibility: hidden; }
+#credit { overflow-wrap: anywhere; }
+body:not(.controls) #links { pointer-events: none; }
+@media (pointer: coarse) {
+  .round, .edge { width: 44px; height: 44px; }
+  .edge { margin-top: -22px; }
+  #prev { margin-left: -104px; }
+  .panel :is(select, .check, .grid label, .fold, .link-button, .segmented button, .fav-transfer button,
+             .edit-bar button, .hidden-row button, .search-row button, .weather-place button[type=submit]),
+  #dislike-menu button, #sleep button, .pill-link, .video-link a {
+    min-height: 44px;
+  }
+  .pill-link, .video-link a { display: inline-flex; align-items: center; }
+  .panel input[type=text] { font-size: 16px; min-height: 44px; max-width: 100%; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: #232b38; }
+  .panel { background: #1c232e; }
+  .panel, .pill, .pill-link, .round, #playpause, .edge { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+@media (max-height: 230px) {
+  .panel h2 {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  #coach .tabs { grid-column: 1; grid-row: 1; padding: 2px; gap: 2px; }
+  #coach .tabs button { flex: 1 1 min-content; min-width: min-content; padding-inline: 4px; }
+  #coach-ok { grid-column: 2; grid-row: 1; padding-inline: 11px; }
+  #settings .panel {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr); column-gap: 8px;
+  }
+  #settings .panel-body { grid-area: 2 / 1 / 3 / -1; }
+  #settings .footer { grid-area: 1 / 2; align-self: center; margin: 0; }
+  #settings .tabs button { flex: 1 1 auto; }
+  .panel .welcome { font-size: 0.75rem; }
+}
