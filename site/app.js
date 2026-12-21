@@ -8,6 +8,7 @@
 const UTM = "utm_source=nature_frames&utm_medium=referral";
 const STORE = "natureframes-web";
 const CREDIT_SECONDS = 8;     // how long the credit stays on each new photo
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const CONTROLS_SECONDS = matchMedia("(hover: none)").matches ? 5 : 3.5; // after the mouse stops, or a tap
 const HISTORY = 12;           // photos ← can go back through
 const OFFLINE_KEEP = 100;     // recently shown photos remembered for offline
@@ -513,7 +514,7 @@ function clearPeek(animateBack = false) {
   if (!peek) return;
   const { el, dir } = peek;
   peek = null;
-  if (animateBack) {
+  if (animateBack && !reduceMotion.matches) {
     el.animate([{ transform: el.style.transform }, { transform: `translateX(${dir * innerWidth}px)` }],
       { duration: 220, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }).finished.then(() => el.remove());
   } else {
@@ -528,9 +529,13 @@ async function show(item, { backward = false, ready = null, quick = false, swipe
     try { img = await preload(item, quick && tries === 0); break; }
     catch {
       // Couldn't load (offline, or removed from Unsplash): try another.
-      if (tries > 12 || backward) { busy = false; status("Can't load photos right now. Check the connection; it'll keep trying."); schedule(30); return; }
-      item = feed.next();
-      if (!item) { busy = false; return; }
+      item = !backward && tries <= 12 ? feed.next() : null;
+      if (!item) {
+        busy = false;
+        status("Photos couldn’t load. Check your connection and try again.", true);
+        schedule(30);
+        return;
+      }
     }
   }
   status(null);
@@ -566,7 +571,7 @@ async function show(item, { backward = false, ready = null, quick = false, swipe
 function drift(img, photo) {
   img.getAnimations().forEach((a) => a.cancel());
   img.style.width = img.style.transformOrigin = "";
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (reduceMotion.matches) return;
   const duration = (photoSeconds() + 4) * 1000;
   const zen = settings.zen; // a gentler drift in Zen mode
   const overflow = (photo.w / photo.h) / (innerWidth / innerHeight);
@@ -598,6 +603,7 @@ addEventListener("resize", () => {
 });
 
 function transition(from, to, backward, swipe = null) {
+  if (reduceMotion.matches) return;
   const dir = backward ? -1 : 1;
   const opts = (ms) => ({ duration: ms, easing: "cubic-bezier(0.45, 0, 0.2, 1)", fill: "both" });
   if (!from) return to.animate([{ opacity: 0 }, { opacity: 1 }], opts(1200)).finished;
@@ -671,11 +677,12 @@ function goBack(opts = {}) {
   show({ photo: prev.photo, slug: prev.slug, src: prev.src }, { ...opts, backward: true });
 }
 
-function status(text) {
-  const s = $("status");
-  s.hidden = !text;
-  if (text) s.textContent = text;
+function status(text, retry = false) {
+  $("status").hidden = !text;
+  $("status-message").textContent = text || "";
+  $("retry").hidden = !retry;
 }
+$("retry").onclick = () => location.reload();
 
 // --- Credit -----------------------------------------------------------------
 
@@ -769,6 +776,7 @@ function flashCorner() {
 let controlsTimer = null;
 let lastAwake = 0;
 function activateControls() {
+  if (document.querySelector("dialog[open]")) return;
   // Any use of the page restarts the "keep the screen awake" time.
   if (Date.now() - lastAwake > 30_000) { lastAwake = Date.now(); keepAwake(); }
   document.body.classList.add("controls");
@@ -781,28 +789,38 @@ function hideControls(now = false) {
   // Everything fades the same way once the mouse, keys and taps rest, even
   // while paused (the Paused pill stays) or with the pointer on a button.
   // Only Settings keeps the controls up.
-  if (!now && settingsOpen()) {
+  if (!now && (settingsOpen() || document.activeElement?.matches(":focus-visible"))) {
     controlsTimer = setTimeout(hideControls, 1000);
     return;
   }
   document.body.classList.remove("controls");
-  document.body.classList.add("idle");
+  document.body.classList.toggle("idle", !document.querySelector("dialog[open]"));
   toggleDislikeMenu(false);
 }
 // A touch screen: phones, and iPads even with a keyboard or trackpad attached
 // (iPad Safari reports itself as a Mac, but with touch points).
 const touch = matchMedia("(hover: none)").matches || navigator.maxTouchPoints > 1;
-const canFullscreen = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const canFullscreen = !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+  (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen));
+const agent = navigator.userAgent;
+const platform = navigator.userAgentData?.platform || navigator.platform;
+const appleMobile = /iPhone|iPad|iPod/.test(agent) ||
+  (/^Mac/.test(platform) && navigator.maxTouchPoints > 1);
+const fullScreenDevice = /Smart[ -]?TV|HbbTV|Tizen|Web[O0]S|GoogleTV|Android TV|\bAFT[A-Z0-9]+\b/i.test(agent) ? "tv"
+  : appleMobile ? "apple"
+  : /Android/.test(agent) || platform === "Android" ? "android"
+  : /CrOS|Windows|Macintosh|X11|Linux/.test(agent) ? "desktop" : "other";
 function fullscreenElement() { return document.fullscreenElement || document.webkitFullscreenElement; }
 // Opened from a Home Screen icon: already full screen, with no Safari bars.
 const homeScreen = navigator.standalone === true ||
   matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
 function updateHint() {
   const full = !!fullscreenElement();
-  // On iPhone and iPad the button explains the Home Screen (Safari's own full
-  // screen keeps a ✕ on screen that a page can't hide). Not needed when the
-  // site is already open from the Home Screen.
-  $("fullscreen").hidden = homeScreen || !(canFullscreen || touch);
+  $("fullscreen").hidden = homeScreen;
+  const opensHelp = !full && (!canFullscreen || appleMobile);
+  $("fullscreen").setAttribute("aria-label", opensHelp ? "Full screen options" : full ? "Leave full screen" : "Full screen");
+  $("fullscreen").title = opensHelp ? "Full screen options (F)" : full ? "Leave full screen (Esc)" : "Full screen (F)";
+  updateFullScreenGuide();
   $("hint").textContent = touch ? "Swipe for photos   ·   tap for options   ·   double-tap to favorite"
     : full ? "Esc leaves full screen   ·   ← →   ·   Space pauses   ·   double-click to favorite"
     : canFullscreen ? "F for full screen   ·   ← →   ·   Space pauses   ·   double-click to favorite"
@@ -834,35 +852,53 @@ function note(html, seconds = 4) {
   noteTimer = setTimeout(() => n.classList.remove("on"), seconds * 1000);
 }
 
-// The full-screen button: on a Mac, straight to full screen. On iPhone and
-// iPad, first a card about the Home Screen, with Safari's full screen as an
-// option where it exists (iPad).
-function fullscreenButton() {
-  if (touch && !fullscreenElement()) {
-    // iPad: Share is at the top right. iPhone: in Safari's toolbar, which
-    // moves between the bottom and the top as the phone turns.
-    const iPad = Math.min(screen.width, screen.height) >= 700;
-    $("fs-where").textContent = iPad ? "at the top right of Safari" : "in Safari's toolbar";
-    $("fs-safari").hidden = !canFullscreen;
-    $("fsinfo").hidden = false;
-    hideControls(true);
-    return;
+function updateFullScreenGuide() {
+  const full = fullscreenElement() === document.documentElement;
+  $("full-screen-message").textContent = homeScreen ? "Pale Blue is already open as an app without the browser’s address bar."
+    : full ? "Pale Blue is already in full screen."
+    : canFullscreen ? "You can open the slideshow full screen here. To leave, reveal the controls and use ×, or press Esc on a keyboard."
+    : appleMobile ? "Open Pale Blue as a web app to hide Safari’s address and tab bars."
+    : "This browser can’t put the slideshow in full screen directly. Try the option below.";
+  $("ipad-full-screen-note").hidden = !canFullscreen;
+  const action = $("full-screen-action");
+  action.hidden = homeScreen || !(canFullscreen || full);
+  action.textContent = full ? "Leave Full Screen" : "Enter Full Screen";
+  for (const section of document.querySelectorAll("[data-full-screen-device]")) {
+    section.hidden = homeScreen || full || section.dataset.fullScreenDevice !== fullScreenDevice;
   }
-  toggleFullscreen();
 }
-function closeFsInfo() { $("fsinfo").hidden = true; }
-$("fs-ok").onclick = closeFsInfo;
-$("fs-safari").onclick = () => { closeFsInfo(); toggleFullscreen(); };
-$("fsinfo").addEventListener("click", (e) => { if (e.target.id === "fsinfo") closeFsInfo(); });
+$("full-screen-shortcut").textContent = /CrOS/.test(agent) ? "On a Chromebook, press the full-screen key on the top row."
+  : /^Mac/.test(platform) ? "On a Mac, press Control–Command–F."
+  : /Win|Linux|X11/.test(platform) ? "On Windows or Linux, press F11." : "";
 
+function showFullScreenGuide() {
+  showCoach(true, "tab-full-screen", $("fullscreen"));
+}
+function fullscreenButton() {
+  if (!fullscreenElement() && (homeScreen || appleMobile || !canFullscreen)) showFullScreenGuide();
+  else toggleFullscreen();
+}
 function toggleFullscreen() {
   const d = document, el = d.documentElement;
-  if (fullscreenElement()) (d.exitFullscreen || d.webkitExitFullscreen)?.call(d);
-  else {
-    const r = (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el);
-    r?.catch?.(() => {});
+  if (fullscreenElement()) {
+    (d.exitFullscreen || d.webkitExitFullscreen)?.call(d)?.catch?.(() => {});
+    return;
+  }
+  if (homeScreen || !canFullscreen) return showFullScreenGuide();
+  const unavailable = () => {
+    showFullScreenGuide();
+    $("full-screen-error").textContent = "The browser couldn’t enter full screen. Try the option below.";
+  };
+  try {
+    (el.requestFullscreen || el.webkitRequestFullscreen).call(el)?.catch?.(unavailable);
+  } catch {
+    unavailable();
   }
 }
+$("full-screen-action").onclick = () => {
+  closeCoach();
+  toggleFullscreen();
+};
 
 // --- Download: Unsplash's own download link, reported through the Worker ---
 
@@ -960,7 +996,7 @@ document.addEventListener("visibilitychange", () => {
 
 // --- Settings panel ---------------------------------------------------------
 
-function settingsOpen() { return !$("settings").hidden; }
+function settingsOpen() { return $("settings").open; }
 
 function buildSettings() {
   const s = $("seconds");
@@ -1118,29 +1154,33 @@ function span(...parts) {
   return s;
 }
 
-// Settings in five tabs: Photos, Zen & Sound, Screen, Favorites, About.
-const TABS = ["photos", "sound", "screen", "favorites", "about", "credits"];
-function showTab(name, focus = false) {
-  if (name !== "about") stopVideo();
-  for (const t of TABS) {
-    const on = t === name;
-    $(`tab-${t}`).setAttribute("aria-selected", on);
-    $(`tab-${t}`).tabIndex = on ? 0 : -1;
-    $(`pane-${t}`).hidden = !on;
+function bindTabs(dialog, onChange) {
+  const tabs = [...dialog.querySelectorAll('[role="tab"]')];
+  function select(tab) {
+    for (const item of tabs) {
+      const selected = item === tab;
+      item.setAttribute("aria-selected", selected);
+      item.tabIndex = selected ? 0 : -1;
+      $(item.getAttribute("aria-controls")).hidden = !selected;
+    }
+    dialog.querySelector(".panel-body").scrollTop = 0;
+    onChange?.(tab);
   }
-  document.querySelector(".panel-body").scrollTop = 0;
-  if (focus) $(`tab-${name}`).focus();
+  tabs.forEach((tab, index) => {
+    tab.onclick = () => select(tab);
+    tab.onkeydown = (e) => {
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!step && e.key !== "Home" && e.key !== "End") return;
+      const next = e.key === "Home" ? tabs[0] : e.key === "End" ? tabs.at(-1)
+        : tabs[(index + step + tabs.length) % tabs.length];
+      e.preventDefault();
+      select(next);
+      next.focus();
+    };
+  });
+  select(tabs[0]);
 }
-TABS.forEach((t, i) => {
-  $(`tab-${t}`).onclick = () => showTab(t);
-  // ← and → move between the tabs, as in other tab bars.
-  $(`tab-${t}`).onkeydown = (e) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.preventDefault();
-    e.stopPropagation();
-    showTab(TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length], true);
-  };
-});
+bindTabs($("settings"));
 
 // Categories stay folded to one line, which says what's chosen, until opened.
 function setTopicsOpen(open) {
@@ -1264,12 +1304,13 @@ setInterval(checkNight, 60000);
 
 // About: Carl Sagan reading Pale Blue Dot. YouTube's player (privacy-enhanced)
 // replaces the poster when it's clicked, so nothing loads from YouTube before.
-// Zen sound rests while it plays; it stops when Settings closes or the tab changes.
+// Zen sound rests while it plays; it stops when the guide closes or the tab changes.
 // cc_load_policy=3 asks for captions off; enablejsapi lets the page switch them off again below.
 const SAGAN_VIDEO = "https://www.youtube-nocookie.com/embed/GO5FwsblpT8?autoplay=1&rel=0&playsinline=1"
   + "&cc_load_policy=3&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
 var videoPlaying = false; // var: read by zenSoundWanted(), which may run before this line
 function playVideo() {
+  if (videoPlaying) return;
   const f = document.createElement("iframe");
   f.src = SAGAN_VIDEO;
   f.title = "Carl Sagan's Pale Blue Dot (YouTube)";
@@ -1281,6 +1322,7 @@ function playVideo() {
   f.onload = () => f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "sagan" }), "*");
   $("video-play").hidden = true;
   $("sagan-video").append(f);
+  if (document.activeElement === document.body || document.activeElement === $("video-play")) f.focus();
   videoPlaying = true;
   updateZenSound();
 }
@@ -1292,6 +1334,7 @@ function stopVideo() {
   updateZenSound();
 }
 $("video-play").onclick = playVideo;
+bindTabs($("coach"), (tab) => { if (tab.id !== "tab-about") stopVideo(); });
 addEventListener("message", (e) => {
   const f = $("sagan-video").querySelector("iframe");
   if (!f || e.source !== f.contentWindow || typeof e.data !== "string") return;
@@ -1313,18 +1356,18 @@ $("video-full").onclick = () => {
 };
 
 function openSettings() {
-  $("settings").hidden = false;
-  activateControls();
-  $("done").focus();
+  $("settings").showModal();
+  hideControls(true);
+  $("done").focus({ preventScroll: true });
 }
 function closeSettings() {
-  stopVideo();
-  $("settings").hidden = true;
+  $("settings").close();
   $("welcome").hidden = true;
   $("done").textContent = "Done";
   activateControls();
   if (!current) start();
   else sayWaiting();
+  $("gear").focus({ preventScroll: true });
 }
 
 // --- Input ------------------------------------------------------------------
@@ -1345,11 +1388,8 @@ addEventListener("mousemove", () => {
   activateControls();
 });
 addEventListener("keydown", (e) => {
-  if (!$("coach").hidden) { if (e.key === "Escape" || e.key === "Enter") closeCoach(); return; }
-  if (settingsOpen()) {
-    if (e.key === "Escape") closeSettings();
-    return;
-  }
+  if (document.querySelector("dialog[open]") || e.defaultPrevented) return;
+  if (e.target.closest?.("button, a, input, select") && (e.key === " " || e.key === "Enter")) return;
   if (sleeping) {
     // Asleep: Space shows photos until the morning; other keys show when it wakes.
     if (e.key === " ") { e.preventDefault(); wakeUntilMorning(); }
@@ -1405,12 +1445,12 @@ let gesture = null;        // the touch in progress
 let tapTimer = null, lastTap = null;
 
 function touchTarget(e) {
-  return !e.target.closest("a, button, input, select, label, #settings, #coach .card, #fsinfo");
+  return !e.target.closest("a, button, input, select, label, dialog");
 }
 
 addEventListener("touchstart", (e) => {
   lastTouch = Date.now();
-  if (e.touches.length !== 1 || !touchTarget(e) || settingsOpen() || !$("coach").hidden) { gesture = null; return; }
+  if (e.touches.length !== 1 || !touchTarget(e) || settingsOpen() || $("coach").open) { gesture = null; return; }
   const t = e.touches[0];
   gesture = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0, dragging: false, held: false, samples: [] };
   gesture.hold = setTimeout(() => {
@@ -1469,6 +1509,9 @@ addEventListener("touchend", (e) => {
       // the transition then carries it off. If nothing comes, put it back.
       setTimeout(() => { if (current?.el === el) el.style.transform = ""; }, 8000);
       (goNext ? advance : goBack)({ swipe });
+    } else if (reduceMotion.matches) {
+      el.style.transform = "";
+      clearPeek();
     } else {
       // Not far enough: settle back.
       el.animate([{ transform: `translateX(${g.dx}px)` }, { transform: "none" }],
@@ -1520,6 +1563,7 @@ function setPlayButton() {
 }
 // "Paused" or "Playing" under the button for a moment, as in the Mac app.
 function showBadge(text) {
+  if (reduceMotion.matches) return;
   const b = $("badge");
   b.textContent = text;
   b.getAnimations().forEach((a) => a.cancel());
@@ -1637,19 +1681,26 @@ if (touch) {
   addEventListener("pointerout", hide);
   addEventListener("pointerdown", hide);
 }
-function showCoach(always = false) {
+let coachReturn = $("help");
+function showCoach(always = false, tab = "tab-guide", opener = $("help")) {
   if (!always && localStorage.getItem(STORE + "-guided")) return;
-  if (settingsOpen()) return void setTimeout(showCoach, 2500); // after Settings, on the first visit
+  if ($("coach").open) return;
+  if (document.querySelector("dialog[open]")) return void setTimeout(showCoach, 2500); // after Settings, on the first visit
+  document.querySelectorAll("#coach details").forEach((section, index) => { section.open = index === 0; });
+  coachReturn = opener.hidden ? $("help") : opener;
+  $("full-screen-error").textContent = "";
+  updateFullScreenGuide();
+  $(tab).click();
+  $("coach").showModal();
   hideControls(true);
-  for (const d of document.querySelectorAll("#coach details")) d.open = false; // starts folded each time
-  $("coach").hidden = false;
-  $("coach-ok").focus({ preventScroll: true });
-  $("coach").querySelector(".card").scrollTop = 0;
+  $(tab).focus({ preventScroll: true });
 }
 function closeCoach() {
-  $("coach").hidden = true;
+  stopVideo();
+  $("coach").close();
   localStorage.setItem(STORE + "-guided", "1");
   activateControls();
+  coachReturn.focus({ preventScroll: true });
 }
 $("coach-ok").onclick = closeCoach;
 $("help").onclick = () => showCoach(true);
@@ -1671,6 +1722,15 @@ $("fav-import").onclick = () => $("fav-file").click();
 $("fav-file").onchange = (e) => { const f = e.target.files?.[0]; if (f) importFavorites(f); e.target.value = ""; };
 $("done").onclick = closeSettings;
 $("settings").addEventListener("click", (e) => { if (e.target.id === "settings") closeSettings(); });
+for (const [id, close] of [["settings", closeSettings], ["coach", closeCoach]]) {
+  $(id).addEventListener("cancel", (e) => {
+    e.preventDefault();
+    close();
+  });
+}
+document.addEventListener("focusin", (e) => {
+  if (!e.target.closest?.("dialog")) activateControls();
+});
 
 // --- Not for me (👎): hide a photo or a photographer, for good -------------
 // Kept in this browser: only the photo's ID or the photographer's username
@@ -2094,7 +2154,7 @@ function start() {
   checkSleep();
   if (sleeping) return; // the first photo comes in the morning
   const item = feed.next();
-  if (!item) { status("No photos yet. Please try again in a little while."); return; }
+  if (!item) { status("No photos available. Check your connection or choose another category in Settings.", true); return; }
   status("Loading photos…");
   show(item, { quick: true });
   keepAwake();
