@@ -2,12 +2,13 @@
 
 Changes visitors can see, newest first. The site goes live from `main` with no version numbers, so entries are grouped by the day they shipped, in the [Keep a Changelog](https://keepachangelog.com) style. When you ship a change visitors will notice, add a line under today's date (start the section if it isn't there).
 
-## Unreleased
+## 2026-12-21
 
 ### Added
 - How to use includes a **Full Screen** tab with instructions for the current device and browser.
 
 ### Changed
+- Credits names Claude Code from Anthropic and CODEX from OpenAI, with links to both tools and their makers.
 - About and Credits are now in How to use Pale Blue, opened with **?**. Settings has four tabs.
 - On short screens, the photo controls run across the top. In landscape, the credit and playback controls sit side by side.
 
