@@ -2,6 +2,12 @@
 
 Changes visitors can see, newest first. The site goes live from `main` with no version numbers, so entries are grouped by the day they shipped, in the [Keep a Changelog](https://keepachangelog.com) style. When you ship a change visitors will notice, add a line under today's date (start the section if it isn't there).
 
+## Unreleased
+
+### Added
+
+- MIT license for Pale Blue · Web's source code, credited to Scott Henson; third-party material keeps its own terms.
+
 ## 2026-12-21
 
 ### Added

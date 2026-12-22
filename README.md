@@ -174,6 +174,10 @@ Then open http://localhost:8417. Leave out `CATEGORIES` to fetch every category 
 ## About the Unsplash limit
 The key is a "demo" key: 50 API requests an hour, shared with the Mac app if it uses the same key. Each scheduled refresh uses about 25 (a push uses none), and the builder stops early when fewer than 8 are left, keeping the photos it already has. For a public site Unsplash expects **production access** (free, 5,000 requests an hour): apply from the app's page at [unsplash.com/oauth/applications](https://unsplash.com/oauth/applications).
 
+## License
+
+Pale Blue · Web's source code is available under the [MIT License](LICENSE), copyright © 2026 Scott Henson. Third-party photos, music, videos, maps and other credited material remain subject to their owners' terms; the MIT license does not grant rights to that material. The Ponytail instructions retain their separate copyright and MIT notice in [AGENTS.md](AGENTS.md).
+
 ## Credits
 
 Pale Blue was created by Scott Henson with [Claude Code](https://claude.com/product/claude-code) from [Anthropic](https://www.anthropic.com/) and [CODEX](https://openai.com/codex/) from [OpenAI](https://openai.com/).
