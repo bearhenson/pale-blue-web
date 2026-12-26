@@ -52,6 +52,11 @@ body.credit-on #shade, body.controls #shade { opacity: 1; }
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 #about[hidden] { display: none; }
 #about:not([hidden]) + #byline { margin-top: 8px; }
+#photo-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#photo-tags[hidden] { display: none; }
+#photo-tags :is(.pill-link, button) { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; white-space: normal; box-sizing: border-box; cursor: pointer; }
+#photo-tags button:hover, #photo-tags button:active { background: rgba(255,255,255,0.22); }
+#photo-tags .pill-link::after { content: "↗"; margin-left: 6px; }
 #place {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
   font-size: 15px; text-decoration: none; opacity: 0.9;

@@ -18,7 +18,7 @@
 // Unsplash's guidelines apply as in the builder: Unsplash+ photos are skipped
 // (slim), and the page credits each photographer and adds the UTM tags.
 
-import { slim, lookUpTimeZones } from "../scripts/unsplash-photo.mjs";
+import { slim, lookUpTimeZones, tagTitles } from "../scripts/unsplash-photo.mjs";
 
 const KEEP_SECONDS = 6 * 3600;   // how long one word's answer is reused
 const MIN_REMAINING = 30;         // of Unsplash's 50 an hour, left for the builder and the Mac
@@ -57,6 +57,7 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/download") return countDownload(url.searchParams.get("id"), request, env, ctx, origin);
+    if (url.pathname === "/tags") return photoTags(url.searchParams.get("id"), request, env, ctx, origin);
 
     const words = cleanWords(url.searchParams.get("q"));
     if (!words) return reply({ error: "Type a word to search for." }, 400, origin);
@@ -111,6 +112,38 @@ function found(words, photos, store, ctx, origin) {
 function rememberBudget(r, store, ctx) {
   const left = r.headers.get("x-ratelimit-remaining") ?? (r.status === 403 || r.status === 429 ? "0" : null);
   if (left != null) ctx.waitUntil(store.put(BUDGET_KEY, String(left), { expirationTtl: 3600 }));
+}
+
+// Only Show tags calls this; cache the first three in Unsplash's order.
+async function photoTags(id, request, env, ctx, origin) {
+  if (!/^[A-Za-z0-9_-]{1,32}$/.test(id || "")) return reply({ error: "Which photo?" }, 400, origin);
+  const store = env.SEARCHES;
+  const kept = await store.get(`tags:${id}`, "json");
+  if (kept) return reply(kept, 200, origin);
+  const visitor = request.headers.get("cf-connecting-ip") || "unknown";
+  if (env.PER_VISITOR && !(await env.PER_VISITOR.limit({ key: `tags:${visitor}` })).success) {
+    return reply({ error: "Too many tag requests. Try again in a minute." }, 429, origin);
+  }
+  const budget = await store.get(BUDGET_KEY);
+  if (budget != null && Number(budget) < MIN_REMAINING) {
+    return reply({ error: "Unsplash is busy. Try tags again later." }, 429, origin);
+  }
+  let r;
+  try {
+    r = await fetch(`https://api.unsplash.com/photos/${id}`, {
+      headers: { Authorization: `Client-ID ${env.UNSPLASH_ACCESS_KEY}`, "Accept-Version": "v1" },
+    });
+    rememberBudget(r, store, ctx);
+    if (r.status === 403 || r.status === 429) return reply({ error: "Unsplash is busy. Try again later." }, 429, origin);
+    if (!r.ok) return reply({ error: "Tags unavailable. Try again." }, 502, origin);
+    const photo = await r.json();
+    if (!Array.isArray(photo.tags)) return reply({ error: "Tags unavailable. Try again." }, 502, origin);
+    const body = { tags: tagTitles(photo.tags) };
+    await store.put(`tags:${id}`, JSON.stringify(body), { expirationTtl: 30 * 86400 });
+    return reply(body, 200, origin);
+  } catch {
+    return reply({ error: "Tags unavailable. Try again." }, 502, origin);
+  }
 }
 
 // The ⤓ button. Unsplash's guidelines ask apps to tell Unsplash about every

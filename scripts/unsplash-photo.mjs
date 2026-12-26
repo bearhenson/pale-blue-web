@@ -14,6 +14,11 @@ function location(l) {
   return coords ? { name, lat, lng } : { name };
 }
 
+export function tagTitles(tags) {
+  return (Array.isArray(tags) ? tags : []).map((tag) => typeof tag?.title === "string" ? tag.title.trim() : "")
+    .filter(Boolean).slice(0, 3);
+}
+
 /** Only what the page needs from an Unsplash photo, to keep things small.
  *  Unsplash+ (premium) photos are skipped: null. */
 export function slim(p) {
@@ -24,6 +29,7 @@ export function slim(p) {
     id: p.id,
     title: text ? text[0].toUpperCase() + text.slice(1) : "Untitled",
     ...(description && description.toLowerCase() !== text.toLowerCase() && { about: description }),
+    ...(Array.isArray(p.tags) && { tags: tagTitles(p.tags) }),
     color: p.color || "#222",
     w: p.width || 3,
     h: p.height || 2,

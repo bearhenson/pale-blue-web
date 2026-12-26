@@ -49,3 +49,7 @@ Unsplash API <──── Cloudflare Worker pale-blue-search (KV: SEARCHES, 6 h
 ## Hosting
 
 Tier 1 for the photo list (a scheduled GitHub Action) and Tier 2 for typed searches (a Cloudflare Worker), in Scott's hosting strategy.
+
+## On-demand tag details
+
+Show tags calls the existing search Worker's GET /tags?id= endpoint. The Worker validates the origin and photo ID, reuses tags:{id} in SEARCHES for 30 days, and otherwise makes one GET /photos/{id} request subject to the 30-request hourly reserve and visitor limiter. The browser retains at most 100 answers under natureframes-web-tags, coalesces in-flight clicks and ignores stale display updates. Known tag strings are optional in the shared Favorites format. Empty answers are cached; errors remain retryable. The photo builder performs no extra requests.
