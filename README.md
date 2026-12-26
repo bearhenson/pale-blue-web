@@ -14,6 +14,8 @@ The Mac app opens on its own when the Mac is idle. This web version is a page yo
 
 ## Features
 
+- **One-tap mute and unmute:** the speaker button below Settings shows and fades with the other controls. Your chosen sound and volume stay the same, and the mute choice is remembered in this browser.
+
 ### The slideshow
 - Photos fill the screen with a slow drift and a transition between photos. On a tall screen (a phone or iPad in portrait), wide photos **pan slowly across** instead, so you see the whole scene.
 - The first photo appears in about a second, and the next one loads in the background while the current one shows, so each change is instant. Images come in modern formats (AVIF or WebP) at standard sizes for speed.

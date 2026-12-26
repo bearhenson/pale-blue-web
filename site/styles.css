@@ -93,6 +93,7 @@ body.hint:not(.controls) #chrome .round, body.hint:not(.controls) #note { visibi
 .round:hover { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.4); }
 /* The heart fills in when the photo is a favorite. */
 #favorite[aria-pressed="true"] svg { fill: #ff5a6e; stroke: #ff5a6e; }
+#mute [hidden], #coach .g [hidden] { display: none; }
 #favorites-count { opacity: 0.65; font-size: 12px; }
 
 #status {
@@ -486,7 +487,7 @@ body.nav-off.controls #playpause, body.nav-off.controls .edge { opacity: 0; poin
 #stage { transition: filter 0.6s var(--ease), opacity 2.5s var(--ease); }
 body.sleeping #stage, body.sleeping #shade, body.sleeping #credit, body.sleeping #chrome .row:not(:first-child),
 body.sleeping #playpause, body.sleeping .edge, body.sleeping #corner { opacity: 0 !important; pointer-events: none !important; }
-body.sleeping #chrome #fullscreen, body.sleeping #chrome #hint { visibility: hidden; }
+body.sleeping #chrome #fullscreen, body.sleeping #chrome #mute, body.sleeping #chrome #hint { visibility: hidden; }
 #sleep {
   position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center;
   opacity: 0; transition: opacity 0.6s var(--ease); pointer-events: none; color: rgba(255,255,255,0.75);

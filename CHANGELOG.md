@@ -11,6 +11,7 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 ## 2026-12-26
 
 ### Added
+- A speaker button below Settings mutes or unmutes sound in one tap and shows and fades with the other controls.
 - The photo filter also applies to the small map in the credit, so Ansel Adams shows the map in stark black and white too. The pin and the OpenStreetMap credit stay clear.
 
 ## 2026-12-21

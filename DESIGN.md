@@ -104,3 +104,9 @@ Repeat the essential flows at 200% Safari page zoom and with VoiceOver on. Verif
 ## Keeping the website and the Mac app alike
 
 Both apps share the same Settings categories and put About and Credits under How to use. The Web guide adds Full Screen instructions for browsers and Home Screen apps. Note platform differences in the Parity section of `ROADMAP.md`.
+
+## Mute and unmute
+
+The speaker button sits directly below Settings, using the same round glass button, spacing, hover treatment and shared show/hide animation. The icon changes between a speaker with waves and a crossed-out speaker; its accessible name and hover tip say Mute sound or Unmute sound. The guide explains it. Muting is remembered without changing the selected sound or volume. The output gain changes quickly to avoid a lingering sound or click. Unmuting respects Sound: Off, sleep and video playback. Touch targets inherit the existing 44 CSS pixel size and short screens keep the horizontal toolbar.
+
+Verification (2026-12-26): the Node self-check verifies output gain, icon/name updates and unchanged sound/volume, including unmute while sound is unavailable. Chromium emulation checked 1280 × 800, 375 × 812, 812 × 375, 744 × 1133 and 1133 × 744: click/tap, keyboard Space, saved settings, on-screen bounds, 44 pixel touch targets and shared fade/pointer suppression passed; screenshots were inspected. Physical iPhone/iPad touch accuracy, Safari audio behavior, listening on physical audio hardware and VoiceOver remain unverified.

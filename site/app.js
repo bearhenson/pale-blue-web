@@ -46,6 +46,7 @@ const FILTERS = {
 const defaults = {
   seconds: 15, awakeMinutes: 0, topics: ["nature"], transition: "crossFade", filter: "original", clock: "off", night: "off",
   zen: false, zenSound: "ocean", zenVolume: 0.5, soundAlways: false, // soundAlways: the sound plays outside Zen mode too
+  soundMuted: false,
   weather: "off", weatherPlace: null, fahrenheit: null,
   cornerFade: false, cornerSeconds: 10, // fade the clock and weather this many seconds after each new photo
   sleep: false, sleepFrom: "22:00", sleepTo: "07:00",
@@ -1722,6 +1723,22 @@ $("fullscreen").onclick = fullscreenButton;
 $("gear").onclick = () => (settingsOpen() ? closeSettings() : openSettings());
 $("download").onclick = download;
 $("favorite").onclick = toggleFavorite;
+$("mute").onclick = () => {
+  settings.soundMuted = !settings.soundMuted;
+  saveSettings();
+  updateMuteButton();
+  if (!settings.soundMuted && zenSoundWanted()) startAudio();
+  updateZenSound();
+  activateControls();
+};
+function updateMuteButton() {
+  const button = $("mute");
+  button.title = settings.soundMuted ? "Unmute sound" : "Mute sound";
+  button.setAttribute("aria-label", button.title);
+  button.querySelector(".sound-on").toggleAttribute("hidden", settings.soundMuted);
+  button.querySelector(".sound-off").toggleAttribute("hidden", !settings.soundMuted);
+}
+updateMuteButton();
 $("fav-export").onclick = exportFavorites;
 $("fav-import").onclick = () => $("fav-file").click();
 $("fav-file").onchange = (e) => { const f = e.target.files?.[0]; if (f) importFavorites(f); e.target.value = ""; };
@@ -1900,8 +1917,10 @@ function ensureAudio() {
     audioCtx = new AC();
     await audioCtx.audioWorklet.addModule("zen-sound.js");
     const node = new AudioWorkletNode(audioCtx, "zen-sound", { numberOfInputs: 0, outputChannelCount: [2] });
-    node.connect(audioCtx.destination);
-    audio = { ctx: audioCtx, node };
+    const gain = audioCtx.createGain();
+    gain.gain.value = settings.soundMuted ? 0 : 1;
+    node.connect(gain).connect(audioCtx.destination);
+    audio = { ctx: audioCtx, node, gain };
     return audio;
   })().catch(() => null); // no sound here; the photos carry on
   return audioReady;
@@ -1913,6 +1932,7 @@ function startAudio() {
   audioCtx.resume().then(() => { audioWaiting = audioCtx.state !== "running"; }, () => {});
 }
 async function updateZenSound() {
+  if (audio) audio.gain.gain.setTargetAtTime(settings.soundMuted ? 0 : 1, audio.ctx.currentTime, 0.015);
   if (!zenSoundWanted()) {
     audioWaiting = false;
     if (audio && !audioStop) {
