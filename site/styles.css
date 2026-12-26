@@ -51,6 +51,7 @@ body.credit-on #shade, body.controls #shade { opacity: 1; }
 #about { margin: 6px 0 0; max-width: 680px; font-size: 15px; line-height: 1.4; opacity: 0.85;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 #about[hidden] { display: none; }
+#about:not([hidden]) + #byline { margin-top: 8px; }
 #place {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
   font-size: 15px; text-decoration: none; opacity: 0.9;

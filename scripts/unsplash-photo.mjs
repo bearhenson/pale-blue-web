@@ -19,9 +19,11 @@ function location(l) {
 export function slim(p) {
   if (p.premium || p.plus || !p.urls?.raw || p.urls.raw.includes("plus.unsplash.com")) return null;
   const text = (p.alt_description || p.description || "").trim();
+  const description = (p.description || "").trim();
   return {
     id: p.id,
     title: text ? text[0].toUpperCase() + text.slice(1) : "Untitled",
+    ...(description && description.toLowerCase() !== text.toLowerCase() && { about: description }),
     color: p.color || "#222",
     w: p.width || 3,
     h: p.height || 2,
