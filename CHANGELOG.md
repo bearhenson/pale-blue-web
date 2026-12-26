@@ -8,6 +8,11 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 
 - MIT license for Pale Blue · Web's source code, credited to Scott Henson; third-party material keeps its own terms.
 
+## 2026-12-26
+
+### Added
+- The photo filter also applies to the small map in the credit, so Ansel Adams shows the map in stark black and white too. The pin and the OpenStreetMap credit stay clear.
+
 ## 2026-12-21
 
 ### Added
