@@ -32,13 +32,15 @@ const AWAKE = [
   [45, "45 minutes"], [60, "1 hour"], [120, "2 hours"], [240, "4 hours"], [0, "While the slideshow plays"],
 ];
 const TRANSITIONS = [["crossFade", "Cross-fade"], ["fadeToBlack", "Fade to Black"], ["slide", "Slide"], ["push", "Push"], ["zoom", "Zoom"]];
+// Name, the photo's filter, and what the map needs first: it is far paler than a
+// photo, so on its own it would wash out to white.
 const FILTERS = {
   original: ["Original", "none"],
-  anselAdams: ["Ansel Adams", "grayscale(1) contrast(1.35) brightness(1.04)"],
-  sepia: ["Sepia", "sepia(0.85) contrast(1.05)"],
-  moody: ["Moody", "contrast(1.18) saturate(0.72) brightness(0.86)"],
-  fadedFilm: ["Faded Film", "contrast(0.86) saturate(0.7) brightness(1.07) sepia(0.15)"],
-  vintage: ["Vintage", "sepia(0.42) saturate(1.2) contrast(1.08) hue-rotate(-8deg)"],
+  anselAdams: ["Ansel Adams", "grayscale(1) contrast(1.35) brightness(1.04)", "grayscale(1) brightness(0.58) contrast(3)"],
+  sepia: ["Sepia", "sepia(0.85) contrast(1.05)", "brightness(0.78)"],
+  moody: ["Moody", "contrast(1.18) saturate(0.72) brightness(0.86)", "brightness(0.78)"],
+  fadedFilm: ["Faded Film", "contrast(0.86) saturate(0.7) brightness(1.07) sepia(0.15)", "brightness(0.78)"],
+  vintage: ["Vintage", "sepia(0.42) saturate(1.2) contrast(1.08) hue-rotate(-8deg)", "brightness(0.78)"],
 };
 
 const defaults = {
@@ -1272,6 +1274,9 @@ function applyFilter() {
   const base = FILTERS[settings.filter]?.[1] ?? "none";
   const night = nightNow() ? "brightness(0.62) saturate(0.85)" : "";
   stage.style.filter = [base === "none" ? "" : base, night].filter(Boolean).join(" ") || "none";
+  // The map matches the photo; its pin and © stay clear, and body.night dims it with the credit.
+  const forMap = FILTERS[settings.filter]?.[2] ?? "";
+  $("world-map").querySelector(".tiles").style.filter = `${forMap} ${base}`.trim();
   document.body.classList.toggle("night", nightNow());
 }
 
