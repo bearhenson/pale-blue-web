@@ -13,7 +13,7 @@ How to deploy Pale Blue · Web, put things back when something breaks, and handl
 
 - **The site:** merge a pull request to `main`. The Action republishes the site with the live photo list, using no API requests. Watch it under the repository's Actions tab.
 - **A fresh photo list now:** Actions › "Refresh photos and publish" › Run workflow. This uses about 25 of the hour's 50 Unsplash requests, so don't run it twice in an hour.
-- **The Worker:** after a change to `worker/search.js`, run `npx wrangler deploy --config worker/wrangler.toml` from the repository folder.
+- **The Worker:** after a change to `worker/search.js` or its shared `scripts/unsplash-photo.mjs`, run `npx wrangler deploy --config worker/wrangler.toml` from the repository folder.
 
 ## When something breaks
 

@@ -309,6 +309,7 @@ async function importFavorites(file) {
       id, title: str(p.title) || "Untitled", color: str(p.color) || "#222",
       w: Number(p.w) || 3, h: Number(p.h) || 2, raw, page,
       name: str(p.name) || "Unknown", username: str(p.username) || "", profile, location: loc,
+      ...(str(p.about) && { about: p.about }),
       from: str(p.category) || undefined,
     });
     have.add(id);
@@ -698,10 +699,11 @@ function renderCredit() {
   updateHeart();
   $("title").textContent = shownTitle(photo);
   const byline = $("byline");
-  // NASA: a sentence or two on what the picture shows.
   const about = $("about");
-  about.textContent = photo.source === "nasa" ? photo.about || "" : "";
+  about.textContent = photo.about || "";
   about.hidden = !about.textContent;
+  if (photo.source === "nasa") byline.after(about);
+  else byline.before(about);
   if (photo.source === "nasa") {
     byline.textContent = `Image: ${photo.name} · `;
     byline.append(link(photo.via || "NASA", photo.profile));
