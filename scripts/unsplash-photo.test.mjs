@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { slim } from "./unsplash-photo.mjs";
+import { slim, tagTitles } from "./unsplash-photo.mjs";
 
 const photo = {
   id: "VCnn8ZT8AX4", alt_description: "blue bird on brown tree branch",
@@ -17,3 +17,7 @@ assert.equal(slim({ ...photo, alt_description: null }).about, undefined);
 assert.equal(slim({ ...photo, plus: true }), null);
 assert.equal(slim({ ...photo, description: " <b>Bird</b> " }).about, "<b>Bird</b>");
 console.log("Unsplash descriptions: separate, optional, trimmed and deduplicated; premium skipped");
+assert.deepEqual(tagTitles([{ title: " blue " }, {}, { title: "bird" }, { title: "wildlife" }, { title: "fourth" }]), ["blue", "bird", "wildlife"]);
+assert.deepEqual(tagTitles(null), []);
+assert.deepEqual(slim({ ...photo, tags: [{ title: "blue" }] }).tags, ["blue"]);
+assert.equal(slim(photo).tags, undefined);

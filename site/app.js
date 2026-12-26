@@ -21,6 +21,13 @@ const SEARCHES_KEPT = 8;
 const SEARCH_REFRESH_HOURS = 6;
 const SEARCH_PHOTOS_KEEP = 90;
 const SEARCH_RETRY_MINUTES = 5; // while a ticked word is still waiting for photos
+let tagCache = Object.create(null);
+try {
+  for (const [id, tags] of Object.entries(JSON.parse(localStorage.getItem(STORE + "-tags") || "{}") || {}).slice(-100)) {
+    if (Array.isArray(tags) && tags.every((tag) => typeof tag === "string")) tagCache[id] = tags.map((tag) => tag.trim()).filter(Boolean).slice(0, 3);
+  }
+} catch { /* cache is optional */ }
+const tagRequests = new Map();
 
 // --- Settings (saved in this browser) --------------------------------------
 
@@ -256,7 +263,7 @@ function exportFavorites() {
   if (!favorites.length) return favNote("No Favorites to export yet.");
   const file = {
     format: FAVORITES_FORMAT, version: 1, app: "Pale Blue Web", exported: new Date().toISOString(),
-    favorites: favorites.map(({ from, ...p }) => ({ ...p, category: from ?? null })),
+    favorites: favorites.map(({ from, ...p }) => ({ ...p, ...(tagCache[p.id] && { tags: tagCache[p.id] }), category: from ?? null })),
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: "Pale Blue Favorites.json" });
@@ -310,6 +317,7 @@ async function importFavorites(file) {
       w: Number(p.w) || 3, h: Number(p.h) || 2, raw, page,
       name: str(p.name) || "Unknown", username: str(p.username) || "", profile, location: loc,
       ...(str(p.about) && { about: p.about }),
+      ...(Array.isArray(p.tags) && { tags: p.tags.filter((t) => typeof t === "string").map((t) => t.trim()).filter(Boolean).slice(0, 3) }),
       from: str(p.category) || undefined,
     });
     have.add(id);
@@ -723,6 +731,7 @@ function renderCredit() {
     place.hidden = true;
   }
   renderWorld(photo);
+  renderTags(photo);
 
   const links = $("links");
   links.replaceChildren();
@@ -747,6 +756,63 @@ function renderCredit() {
     a.className = "pill-link";
     links.append(a);
   }
+}
+
+function renderTags(photo, message = "Show tags") {
+  const row = $("photo-tags");
+  row.replaceChildren();
+  row.hidden = photo.source === "nasa";
+  if (row.hidden) return;
+  const tags = photo.tags ?? tagCache[photo.id];
+  if (Array.isArray(tags)) {
+    if (!tags.length) row.textContent = "No tags provided";
+    for (const tag of tags.slice(0, 3)) {
+      const a = link(tag, withUTM(`https://unsplash.com/s/photos/${encodeURIComponent(tag.toLowerCase().replaceAll(" ", "-"))}`));
+      a.className = "pill-link";
+      a.setAttribute("aria-label", `See ${tag} photos on Unsplash`);
+      row.append(a);
+    }
+    return;
+  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "pill";
+  button.textContent = message;
+  button.onclick = async () => {
+    const focused = document.activeElement === button;
+    row.textContent = "Loading tags…";
+    try {
+      if (!tagRequests.has(photo.id)) {
+        tagRequests.set(photo.id, (async () => {
+          const response = await fetch(`${SEARCH_URL}tags?${new URLSearchParams({ id: photo.id })}`);
+          if (!response.ok) throw new Error(response.status === 429 ? "Tags busy · Try again later" : "Tags unavailable · Try again");
+          const data = await response.json();
+          if (!Array.isArray(data.tags) || data.tags.some((tag) => typeof tag !== "string")) throw new Error("Tags unavailable · Try again");
+          const tags = data.tags.map((tag) => tag.trim()).filter(Boolean).slice(0, 3);
+          tagCache[photo.id] = tags;
+          if (Object.keys(tagCache).length > 100) delete tagCache[Object.keys(tagCache)[0]];
+          try { localStorage.setItem(STORE + "-tags", JSON.stringify(tagCache)); } catch { /* keep the memory cache */ }
+          return tags;
+        })().finally(() => tagRequests.delete(photo.id)));
+      }
+      await tagRequests.get(photo.id);
+      if (current?.photo.id === photo.id) {
+        const restoreFocus = focused && document.activeElement === document.body;
+        renderTags(photo);
+        if (restoreFocus) {
+          row.tabIndex = -1;
+          (row.querySelector("a") || row).focus({ preventScroll: true });
+        }
+      }
+    } catch (error) {
+      if (current?.photo.id === photo.id) {
+        const restoreFocus = focused && document.activeElement === document.body;
+        renderTags(photo, error.message === "Tags busy · Try again later" ? error.message : "Tags unavailable · Try again");
+        if (restoreFocus) row.querySelector("button").focus({ preventScroll: true });
+      }
+    }
+  };
+  row.append(button);
 }
 
 function link(text, href) {

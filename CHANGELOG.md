@@ -11,6 +11,7 @@ Changes visitors can see, newest first. The site goes live from `main` with no v
 ## 2026-12-26
 
 ### Added
+- Show tags loads an Unsplash photo's first three tags on demand as clickable Unsplash searches, caches the answer, and keeps known tags in Favorites files. Loading, no-tags and retry states are included.
 - Unsplash photos show the photographer's description below the title when available, without extra API requests; descriptions carry across Mac and web Favorites files.
 - A speaker button below Settings mutes or unmutes sound in one tap and shows and fades with the other controls.
 - The photo filter also applies to the small map in the credit, so Ansel Adams shows the map in stark black and white too. The pin and the OpenStreetMap credit stay clear.

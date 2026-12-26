@@ -41,3 +41,9 @@ The NASA key works the same way, without the Worker step.
 ## Before every push
 
 Check the diff for keys: `git diff --cached | grep -iE "access_key|api_key|secret"` should show only names, never values.
+
+## Photo tags
+
+Show tags uses GET /tags?id= on the existing Worker. Deploy changes with the same wrangler command; there are no new secrets or services. Successful answers, including no tags, stay in SEARCHES for 30 days and at most 100 are retained per browser. The 30-request hourly reserve and three-per-minute visitor limiter protect new tag requests; cached answers still work. If Tags busy appears, wait and retry. If Tags unavailable persists, check Worker logs and the Unsplash response. Do not add automatic per-photo fetches or run the full catalogue builder for tags.
+
+Checks: node scripts/unsplash-photo.test.mjs and node worker/tags.test.mjs.
